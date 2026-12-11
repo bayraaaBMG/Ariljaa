@@ -15,7 +15,7 @@
 <meta property="og:url" content="https://ariljaa.vercel.app/c07.html">
 <meta name="twitter:card" content="summary">
 <link rel="stylesheet" href="style.css">
-</head>
+<style>.calc select{width:100%;box-sizing:border-box;padding:10px;background:#1c1813;color:#ede4d3;border:1px solid #65594a;border-radius:6px}</style></head>
 <body>
 <div class="progress-bar" id="progressBar"></div>
 <button type="button" class="totop" id="toTop" aria-label="Дээш гүйлгэх">↑</button>
@@ -92,19 +92,19 @@
 
     <div class="calc">
       <h4>Позицийн хэмжээ тооцоолуур</h4>
-      <p class="desc">Эрсдэлийн удирдлагыг практик дээр мэдрэхийн тулд тоонуудаа оруул.</p>
-      <div class="calc-grid">
+      <p class="desc">USD котировктой шугаман гэрээний жишиг тооцоо. Брокерын contract size, lot step, хөшүүрэг, зардлыг өөрөө тулгана. Бусад валютын хөрвүүлэлт, swap, gap ороогүй. Маржин болон төлөвлөсөн алдагдлыг зэрэг нөөцөлж консерватив хэмжээ гаргана.</p>
+      <div class="calc-grid"><div class="field"><label for="direction">Чиглэл</label><select id="direction"><option value="buy">Buy</option><option value="sell">Sell</option></select></div>
         <div class="field"><label for="acc">Дансны хэмжээ ($)</label><input id="acc" type="number" value="1000" title="Дансны хэмжээ" placeholder="1000"></div>
         <div class="field"><label for="risk">Эрсдэл нэг арилжаанд (%)</label><input id="risk" type="number" value="2" title="Нэг арилжаанд эрсдэх хувь" placeholder="2"></div>
         <div class="field"><label for="entry">Орох үнэ ($)</label><input id="entry" type="number" value="100" title="Орох үнэ" placeholder="100"></div>
-        <div class="field"><label for="stop">Stop-loss үнэ ($)</label><input id="stop" type="number" value="95" title="Stop-loss үнэ" placeholder="95"></div>
+        <div class="field"><label for="stop">Stop-loss үнэ ($)</label><input id="stop" type="number" value="95" step="any"></div><div class="field"><label for="contract">1 лотын нэгж (contract size)</label><input id="contract" type="number" value="1" step="any"></div><div class="field"><label for="step">Лотын алхам</label><input id="step" type="number" value="0.01" step="any"></div><div class="field"><label for="fee">Нийт шимтгэл / лот ($)</label><input id="fee" type="number" value="0" step="any"></div><div class="field"><label for="slip">Таагүй биелэлтийн нөөц (үнийн нэгж)</label><input id="slip" type="number" value="0" step="any"></div><div class="field"><label for="leverage">Хөшүүрэг (1:X)</label><input id="leverage" type="number" value="1" step="any"></div><div class="field"><label for="rr">Үнийн зайны Risk:Reward (1:X)</label><input id="rr" type="number" value="2" step="any"></div>
       </div>
       <div class="calc-out">
         <div><div class="k">Эрсдэлд буй мөнгө</div><div class="v risk" id="outRisk">$20.00</div></div>
         <div><div class="k">Барих хэмжээ</div><div class="v" id="outSize">4.0 нэгж</div></div>
         <div><div class="k">Позицийн дүн</div><div class="v" id="outVal">$400.00</div></div>
       </div>
-      <p class="calc-note" id="calcNote">→ Төлөвлөсөн алдагдал 2%; бодит алдагдал зардал, gap, slippage-аас хамаарч их байж болно.</p>
+      <p id="extraRisk" class="calc-note"></p><p class="calc-note" id="calcNote" role="status">→ Төлөвлөсөн алдагдал 2%; бодит алдагдал зардал, gap, slippage-аас хамаарч их байж болно.</p>
     </div>
 
     <ul class="clean ok">
@@ -147,22 +147,30 @@ const bar=document.getElementById('progressBar'),toTop=document.getElementById('
 window.addEventListener('scroll',()=>{const p=scrollY/(document.body.scrollHeight-innerHeight);bar.style.width=(p*100)+'%';toTop.classList.toggle('show',scrollY>400);},{passive:true});
 toTop.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
 // Calculator
-const f=id=>parseFloat(document.getElementById(id).value)||0;
-const fmt=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
-function calc(){
-  const acc=f('acc'),risk=f('risk'),entry=f('entry'),stop=f('stop');
-  const riskMoney=acc*risk/100, perUnit=Math.abs(entry-stop);
-  const size=perUnit>0?riskMoney/perUnit:0;
-  document.getElementById('outRisk').textContent=fmt(riskMoney);
-  document.getElementById('outSize').textContent=size.toLocaleString('en-US',{maximumFractionDigits:2})+' нэгж';
-  document.getElementById('outVal').textContent=fmt(size*entry);
-  const tp=entry+perUnit*2*(entry>=stop?1:-1);
-  const note=document.getElementById('calcNote');
-  if(perUnit<=0){note.textContent='→ Орох ба stop-loss үнэ ялгаатай байх ёстой.';}
-  else{note.textContent=`→ Төлөвлөсөн алдагдал ${risk}% (${fmt(riskMoney)}); gap, slippage болон шимтгэлээс бодит алдагдал их байж болно. 1:2 харьцаагаар take-profit ~${fmt(tp)}-д тавивал ${fmt(riskMoney*2)} ашиг хайна.`;}
+function riskPlan(x){
+ const {balance,risk,entry,stop,direction,contract,step,fee,slip,leverage,rr}=x;
+ if(![balance,risk,entry,stop,contract,step,fee,slip,leverage,rr].every(Number.isFinite)||balance<=0||risk<=0||risk>100||entry<=0||stop<=0||contract<=0||step<=0||fee<0||slip<0||leverage<1||leverage>1000||rr<=0||!['buy','sell'].includes(direction))throw Error('Эерэг, хүчинтэй тоо болон зөв чиглэл оруулна уу.');
+ const d=direction==='buy'?1:-1;
+ if(d*(entry-stop)<=0)throw Error('Buy: SL орох үнээс доор; Sell: SL дээр байна.');
+ const distance=Math.abs(entry-stop),perLot=(distance+slip)*contract+fee,budget=balance*risk/100;
+ const marginLot=entry*contract/leverage;
+ const maxRisk=budget/perLot,maxMargin=balance/(marginLot+perLot);
+ const lots=Math.floor(Math.min(maxRisk,maxMargin)/step+1e-10)*step;
+ const target=entry+d*rr*distance;
+ if(![perLot,budget,lots,target,marginLot].every(Number.isFinite)||target<=0)throw Error('Тооцооны хүрээ эсвэл TP түвшин буруу.');
+ return {budget,lots,units:lots*contract,notional:lots*contract*entry,margin:lots*marginLot,loss:lots*perLot,target,netTarget:lots*(rr*distance*contract-fee-slip*contract),limited:maxMargin<maxRisk};
 }
-['acc','risk','entry','stop'].forEach(id=>document.getElementById(id).addEventListener('input',calc));
-calc();
+const keys=['balance','risk','entry','stop','contract','step','fee','slip','leverage','rr'];
+const ids=keys.map(k=>k==='balance'?'acc':k),f=id=>{const v=document.getElementById(id).value.trim();return v===''?NaN:Number(v);};
+const fmt=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+function calc(){const note=document.getElementById('calcNote');try{const x=Object.fromEntries(keys.map((k,i)=>[k,f(ids[i])]));x.direction=document.getElementById('direction').value;const p=riskPlan(x);
+document.getElementById('outRisk').textContent=fmt(p.budget);
+document.getElementById('outSize').textContent=p.lots.toLocaleString('en-US',{maximumFractionDigits:8})+' лот ('+p.units.toLocaleString('en-US',{maximumFractionDigits:8})+' нэгж)';
+document.getElementById('outVal').textContent=fmt(p.notional);
+document.getElementById('extraRisk').textContent='Маржин: '+fmt(p.margin)+' · Төлөвлөсөн алдагдал: '+fmt(p.loss)+' · TP хүрвэл жишиг цэвэр үр дүн: '+fmt(p.netTarget);
+note.textContent=p.lots===0?'Хамгийн бага лот эрсдэл, маржины хязгаарт багтахгүй.':(p.limited?'Маржины нөөцөөр хэмжээ хязгаарлагдсан. ':'')+'TP түвшин '+fmt(p.target)+'. Gap, нэмэлт slippage, swap-аас бодит алдагдал их байж болно.';
+}catch(e){for(const id of ['outRisk','outSize','outVal'])document.getElementById(id).textContent='—';document.getElementById('extraRisk').textContent='';note.textContent=e.message;}}
+[...ids,'direction'].forEach(id=>document.getElementById(id).addEventListener('input',calc));calc();
 </script>
 </body>
 </html>

@@ -353,7 +353,7 @@ body[data-mobile-view="trade"] .ledger,body[data-mobile-view="history"] .ledger{
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 .indicator-controls,.chartZoom{display:flex;flex-wrap:wrap;gap:5px}.indicator-controls{margin-bottom:6px}.indicator-controls .btn,.chartZoom .btn{font-size:.64rem;padding:6px 8px}.indicator-readout{color:var(--cream-dim);font-size:.68rem;min-height:14px;overflow-wrap:anywhere}#oscCanvas{width:100%;height:130px;margin-top:6px}#oscCanvas[hidden]{display:none}.reportActions{display:flex;gap:8px;flex-wrap:wrap;padding:10px 16px}.reportActions .btn{font-size:.72rem}
 .alert-panel{padding:10px 16px;border-bottom:1px solid var(--line)}.alert-panel summary{cursor:pointer;color:var(--cream);font-size:.82rem}.alert-form{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.alert-form input,.alert-form select{min-width:0;max-width:100%;background:var(--ink);color:var(--cream);border:1px solid var(--line);border-radius:6px;padding:8px}.alert-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.78rem;padding:7px 0;border-bottom:1px solid var(--line)}
-</style>
+.spec-details{margin:6px 0 12px;padding:8px;border:1px solid var(--line);border-radius:7px;font-size:.75rem}.spec-details summary{cursor:pointer;color:var(--amber-soft)}.spec-details .hint{margin-top:8px;line-height:1.5}</style>
 </head>
 <body>
 <div class="wrap">
@@ -450,7 +450,7 @@ body[data-mobile-view="trade"] .ledger,body[data-mobile-view="history"] .ledger{
     </div>
 
     <div class="ticket" id="orderPanel">
-      <h3>New Order · Захиалга</h3><div class="instrument" id="orderSymbol">—</div>
+      <h3>New Order · Захиалга</h3><div class="instrument" id="orderSymbol">—</div><details class="spec-details"><summary>Symbol Specification · Гэрээний нөхцөл</summary><div id="symbolSpec" class="hint" aria-live="polite">—</div><p class="hint">Энэ нь сургалтын гэрээний загвар. Бодит брокерын хэмжээ, tick value, stop out, валют хөрвүүлэлт болон swap өөр байна.</p></details>
       <div class="notional" id="notional">—</div>
 
       <div class="otype" id="otype">
@@ -792,7 +792,7 @@ function render(){
   // chart head + ticket prices
   const s=SYMS[sel], q=quote(sel), L=live[sel], has=L.mid!=null;
   const px=v=>has&&freshQuote(sel)?fmt(v,s.dec):'—';
-  $('chSym').textContent=mode==='real'?REAL[sel].name:s.name;$('orderSymbol').textContent=symbolName(sel)+' · '+(mode==='real'?'Binance spot · виртуал':'Симуляци · виртуал');
+  $('chSym').textContent=mode==='real'?REAL[sel].name:s.name;$('orderSymbol').textContent=symbolName(sel)+' · '+(mode==='real'?'Binance spot · виртуал':'Симуляци · виртуал');$('symbolSpec').textContent='1 лот = '+s.contract.toLocaleString('en-US')+' нэгж · Min/step '+s.step+' лот · Үнийн нарийвчлал '+s.dec+' орон · Хөшүүрэг 1:'+leverageOf(sel)+' · Stop Out '+STOPOUT+'% · Нийт шимтгэл/лот '+money(state.feePerLot||0)+' · '+(mode==='sim'&&state.realism?'Swap Buy '+state.swapLong+' / Sell '+state.swapShort+' (симуляцийн өдөр)':'Swap загваргүй')+' · '+(freshQuote(sel)?'Spread '+fmt(q.ask-q.bid,s.dec):'Шинэ үнэ алга');
   $('chBid').textContent=px(q.bid); $('chAsk').textContent=px(q.ask);
   $('chSpread').textContent=px(q.ask-q.bid);
   let ref=null;

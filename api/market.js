@@ -13,5 +13,32 @@ function ical(text,now=Date.now()){
  }).filter(x=>x&&x.date>=now-3600000&&x.date<now+45*86400000).sort((a,b)=>a.date-b.date).slice(0,50);
 }
 async function load(url,parse){try{const r=await fetch(url,{signal:AbortSignal.timeout(7000),headers:{'User-Agent':'Ariljaa educational calendar/1.0','Accept':'text/plain, application/xml, text/calendar, */*'}});if(!r.ok)throw Error('HTTP '+r.status);const raw=await r.text();if(raw.length>2000000)throw Error('Oversized feed');return {ok:true,items:parse(raw)};}catch(e){return {ok:false,items:[],error:'Эх сурвалж түр холбогдохгүй байна.'};}}
-async function handler(req,res){if(req.method!=='GET'){res.status(405).json({error:'GET only'});return;}const [fed,bls]=await Promise.all([load(SOURCES.fed,rss),load(SOURCES.bls,ical)]);res.setHeader('Cache-Control',fed.ok&&bls.ok?'s-maxage=120, stale-while-revalidate=60':'no-store');res.status(200).json({fetchedAt:new Date().toISOString(),fed,bls});}
-module.exports=handler;module.exports.parsers={rss,ical,easternTime};
+function monthlySchedule(html,now=Date.now()){
+ const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+ if(!/Schedule of (Selected )?Releases|Schedule of News Releases/i.test(html))throw Error('Invalid BLS schedule');
+ const strip=s=>s.replace(/<[^>]*>/g,' ').replace(/&nbsp;|&#160;/gi,' ').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();
+ const events=[];
+ for(const row of html.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)){
+ const cells=[...row[1].matchAll(/<t[dh]\b[^>]*>([\s\S]*?)<\/t[dh]>/gi)].map(m=>strip(m[1]));
+ if(cells.length<3)continue;
+ const date=cells[0].match(/(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2}),\s*(\d{4})/i);
+ const time=cells[1].match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+ if(!date||!time||!cells[2])continue;
+ const month=months.findIndex(m=>m.toLowerCase()===date[1].toLowerCase())+1;
+ const day=Number(date[2]),year=Number(date[3]),hh=Number(time[1]),mm=Number(time[2]);
+ if(hh<1||hh>12||mm>59||day<1||day>31)continue;
+ const t=easternTime([year,month,day,hh%12+(time[3].toUpperCase()==='PM'?12:0),mm,0]);
+ if(t>=now-3600000&&t<now+45*86400000)events.push({title:cells[2],date:t});
+ }
+ if(!events.length)throw Error('No usable upcoming releases');
+ return events.sort((a,b)=>a.date-b.date);
+}
+async function loadBls(){
+ const primary=await load(SOURCES.bls,ical);if(primary.ok&&primary.items.length)return {...primary,source:'BLS iCal'};
+ const now=Date.now(),months=new Set();for(const shift of [0,20,44]){const d=new Date(now+shift*86400000);months.add(d.getUTCFullYear()+'/'+String(d.getUTCMonth()+1).padStart(2,'0'));}
+ const batches=await Promise.all([...months].map(async month=>{for(const host of ['https://www.bls.gov','https://blsmon1.bls.gov']){const url=host+'/schedule/'+month+'_sched_list.htm';const result=await load(url,h=>monthlySchedule(h,now));if(result.ok)return result.items;}return [];}));
+ const seen=new Set(),items=batches.flat().sort((a,b)=>a.date-b.date).filter(x=>{const k=x.date+'|'+x.title;if(seen.has(k))return false;seen.add(k);return true;}).slice(0,50);
+ return items.length?{ok:true,items,source:'BLS monthly schedule',partial:true}:{ok:false,items:[],error:'BLS хуваарь татагдсангүй.'};
+}
+async function handler(req,res){if(req.method!=='GET'){res.status(405).json({error:'GET only'});return;}const [fed,bls]=await Promise.all([load(SOURCES.fed,rss),loadBls()]);res.setHeader('Cache-Control',fed.ok&&bls.ok?'s-maxage=120, stale-while-revalidate=60':'no-store');res.status(200).json({fetchedAt:new Date().toISOString(),fed,bls});}
+module.exports=handler;module.exports.parsers={rss,ical,easternTime,monthlySchedule};
