@@ -320,16 +320,16 @@
         <button data-s="4">4×</button>
       </div>
       <button class="btn" id="helpBtn" title="Заавар">? Заавар</button>
-      <button class="btn danger" id="resetBtn">↺ Дансыг шинэчлэх</button>
+      <button class="btn" id="settingsBtn">⚙ Демо данс</button><button class="btn danger" id="resetBtn">↺ Дансыг шинэчлэх</button>
       <span class="btn" id="sessionTimer" title="Сессийн хугацаа">⏱ 00:00</span>
     </div>
   </div>
   <div class="modebar">
     <div class="modetoggle" id="modeToggle" role="group" aria-label="Үнийн горим">
       <button data-mode="sim" class="on">◎ Симуляци</button>
-      <button data-mode="real">● Бодит үнэ</button>
+      <button data-mode="real">● Binance үнэ</button>
     </div>
-    <span class="modenote" id="modeNote">Санамсаргүй үнэ · хязгааргүй, аюулгүй дадлага</span>
+    <span id="feedStatus" role="status" class="modenote"></span><span class="modenote" id="modeNote">Санамсаргүй үнэ · хязгааргүй, аюулгүй дадлага</span>
   </div>
   <div class="simbar" role="note" id="simbar">
     <b>⚠ Зөвхөн симуляци</b>
@@ -415,7 +415,7 @@
 
       <div class="risksize">
         <div class="rs-row">
-          <span>SL дээр үндэслэн эрсдэл</span>
+          <span>SL дээр үндэслэн эрсдэл</span><select id="riskSide" aria-label="Эрсдэлийн чиглэл"><option value="1">Buy</option><option value="-1">Sell</option></select>
           <input id="riskpct" type="number" step="0.5" value="2"><span>%</span>
           <button class="btn" id="sizeBtn">Лот тооц</button>
         </div>
@@ -426,7 +426,7 @@
         <button class="tbtn sell" id="sellBtn">Зарах<small id="sellP">—</small></button>
         <button class="tbtn buy" id="buyBtn">Авах<small id="buyP">—</small></button>
       </div>
-      <div class="hint" id="riskHint">SL тавихгүй бол энэ позицийн эрсдэл хязгааргүй. Эрсдэлийн дүрмээ сана: 1 арилжаанд дансныхаа 1–2%.</div>
+      <div class="hint" id="riskHint">SL тавихгүй бол төлөвлөсөн гарах түвшин байхгүй. Эрсдэлийн дүрмээ сана: 1 арилжаанд дансныхаа 1–2%.</div>
       <div class="reality">
         <div class="rh">Бодит зах зээлд нэмэгдэх зүйлс</div>
         <ul>
@@ -451,7 +451,7 @@
   </div>
 
   <div class="note">
-    Бүх үнэ симуляц (random walk) — жинхэнэ зах зээл биш. Энэ бол зөвхөн дадлага хийх, эрсдэлийн мэдрэмж олж авах талбар.<br>
+    Симуляц нь зохиомол үнэ; Binance горим нь spot USDT үнэ дээрх сургалтын CFD загвар. Аль аль нь виртуал; брокерын бодит гүйцэтгэл биш. Хуудас хаалттай үед захиалга биелэхгүй; симуляцийн өмнөх лаа дахин үүсэж болно.<br>
     <b>Энд хийсэн зүйл бодит мөнгөнд шилждэггүй.</b> Гэхдээ сахилга баг, stop-loss-ийн зуршил энд л төлөвшинө.
   </div>
 </div>
@@ -462,9 +462,9 @@
   <div class="modal">
     <div class="mk">Арилжаачны дэвтэр · демо терминал</div>
     <h2>Тавтай морил. Энэ бол дадлагын талбар.</h2>
-    <p class="sub">Чамд <b>$10,000 виртуал мөнгө</b> өгсөн. Жинхэнэ мөнгө биш — энд алдах нь үнэгүй, харин сурах нь үнэтэй. Зорилго: бодит мөнгө тавихаасаа өмнө эрсдэлийн мэдрэмж, сахилга баг олж авах.</p>
+    <p class="sub">Анх <b>$10,000 виртуал мөнгө</b> өгнө. Демо дансны тохиргоогоор өөрчилж болно. Жинхэнэ мөнгө биш — энд алдах нь үнэгүй, харин сурах нь үнэтэй. Зорилго: бодит мөнгө тавихаасаа өмнө эрсдэлийн мэдрэмж, сахилга баг олж авах.</p>
     <div class="steps">
-      <div class="stp"><div class="n">1</div><div class="tx"><b>Хэрэгсэл сонго.</b> Дээд талын табаас EUR/USD, алт, BTC, эсвэл Apple-ийг сонгоно. График нь жинхэнэ юм шиг хөдөлдөг симуляц. Дээд талын <b>«Бодит үнэ»</b> товчоор алт, BTC, ETH, EUR-ийн бодит цагийн үнэ рүү шилжиж болно — данс нь виртуал хэвээр.</div></div>
+      <div class="stp"><div class="n">1</div><div class="tx"><b>Хэрэгсэл сонго.</b> Дээд талын табаас EUR/USD, алт, BTC, эсвэл Apple-ийг сонгоно. График нь жинхэнэ юм шиг хөдөлдөг симуляц. Дээд талын <b>«Binance үнэ»</b> товчоор PAXG/USDT, BTC/USDT, ETH/USDT, EUR/USDT spot үнэ рүү шилжиж болно — данс нь виртуал хэвээр.</div></div>
       <div class="stp"><div class="n">2</div><div class="tx"><b>Эрсдэлээ тооцоол.</b> Stop Loss үнэ оруулаад "Лот тооц" дарвал, дансныхаа зөвхөн 1–2%-ийг эрсдэх лотыг өөрөө бодож өгнө. <b>Энэ зуршлыг эндээс эхэл.</b></div></div>
       <div class="stp"><div class="n">3</div><div class="tx"><b>Арилжаа хий.</b> Ногоон <b>Авах</b> (өснө гэвэл) эсвэл улаан <b>Зарах</b> (буурна гэвэл) товч дар. Stop Loss / Take Profit тавьвал автоматаар хаагдана.</div></div>
       <div class="stp"><div class="n">4</div><div class="tx"><b>Графикаа унш.</b> 1m–4H timeframe сольж, volume ба лааг хамт хар. Зүүн талын хэрэгслээр дэмжлэг/эсэргүүцэл, трэнд, Фибоначчи түвшнээ тэмдэглэ — TradingView, MetaTrader дээр яг ийм хэрэгсэл байдаг.</div></div>
@@ -504,12 +504,17 @@ const SYMS={
   AAPL  :{name:'Apple хувьцаа',price:212.40, contract:100,  lev:5,   spread:0.06,   vol:0.0026,  dec:2, step:1,    defVol:1}
 };
 const KEYS=Object.keys(SYMS);
+function validLots(n,step){return Number.isFinite(n)&&n>=step&&Math.abs(n/step-Math.round(n/step))<1e-7}
+function validQuote(q){return q&&Number.isFinite(q.bid)&&Number.isFinite(q.ask)&&q.bid>0&&q.ask>=q.bid}
+function validStops(sl,tp,d,p){return (sl===null||(Number.isFinite(sl)&&sl>0&&(d>0?sl<p:sl>p)))&&(tp===null||(Number.isFinite(tp)&&tp>0&&(d>0?tp>p:tp<p)))}
+function riskLots(r,dist,contract,step){return [r,dist,contract,step].every(x=>Number.isFinite(x)&&x>0)?Math.floor(r/dist/contract/step+1e-9)*step:0}
+function pendingKind(d,t,q){if(!validQuote(q)||!Number.isFinite(t)||t<=0)return null;const p=d>0?q.ask:q.bid;return t===p?null:d>0?(t<p?'Buy Limit':'Buy Stop'):(t>p?'Sell Limit':'Sell Stop')}
 // Суурь лаа = 1 минут (TICKS_PER_CANDLE тик). 5m–4H-ийг эндээс нэгтгэнэ, тиймээс 4H-ийн ~125 лаа багтах түүх хадгална.
 const MAX_BASE=240*125, TICKS_PER_CANDLE=7, START_BAL=10000, STOPOUT=40; // margin level %
 const MIN=60000;
 
 /* ---------- Төлөв ---------- */
-function freshAcct(){ return { balance:START_BAL, positions:[], pending:[], history:[], curve:[START_BAL], nextId:1 }; }
+function freshAcct(){ return { balance:START_BAL, positions:[], pending:[], history:[], curve:[START_BAL], nextId:1, startBalance:START_BAL, leverage:100 }; }
 // Горим бүр өөрийн данстай: симуляцийн үнээр нээсэн позицийг бодит үнээр үнэлж болохгүй
 const accts={sim:freshAcct(), real:freshAcct()};
 let mode='sim', state=accts.sim;
@@ -568,9 +573,14 @@ function quote(k){
 
 /* ---------- Позиц ---------- */
 function notionalOf(p){ return p.lots*SYMS[p.sym].contract*live[p.sym].mid; }
-function marginOf(p){ return p.lots*SYMS[p.sym].contract*p.open / SYMS[p.sym].lev; }
+function leverageOf(k){return Math.min(state.leverage||100,SYMS[k].lev);}
+function marginOf(p){ return p.lots*SYMS[p.sym].contract*p.open / leverageOf(p.sym); }
+function freshQuote(k){const L=live[k];return !!L&&validQuote(quote(k))&&(mode!=='real'||(L.ok&&Date.now()-L.last<=30000));}
+function accountFresh(){return state.positions.every(p=>freshQuote(p.sym));}
+function symbolName(k){return mode==='real'?REAL[k].bin:k;}
 function pnlOf(p){
   const s=SYMS[p.sym], q=quote(p.sym);
+  if(!validQuote(q))return NaN;
   const close=p.dir>0?q.bid:q.ask;       // авсныг bid-ээр, зарсныг ask-аар үнэлнэ
   return (close-p.open)*s.contract*p.lots*p.dir;
 }
@@ -578,89 +588,74 @@ function usedMargin(){ return state.positions.reduce((a,p)=>a+marginOf(p),0); }
 function floating(){ return state.positions.reduce((a,p)=>a+pnlOf(p),0); }
 function equity(){ return state.balance+floating(); }
 
-function readSLTP(open,dir){
-  let sl=parseFloat(document.getElementById('sl').value); sl=isNaN(sl)?null:sl;
-  let tp=parseFloat(document.getElementById('tp').value); tp=isNaN(tp)?null:tp;
-  if(sl!==null){ if(dir>0&&sl>=open){toast('Авах: SL нь үнээс доош байх ёстой — алгассан.','bad');sl=null;} if(dir<0&&sl<=open){toast('Зарах: SL нь үнээс дээш байх ёстой — алгассан.','bad');sl=null;} }
-  if(tp!==null){ if(dir>0&&tp<=open){tp=null;} if(dir<0&&tp>=open){tp=null;} }
+function readSLTP(reference,dir){
+  const read=id=>{const v=document.getElementById(id).value.trim();return v===''?null:Number(v);};
+  const sl=read('sl'),tp=read('tp');
+  if(!validStops(sl,tp,dir,reference)){toast('SL/TP буруу талд эсвэл хүчингүй байна. Захиалга өгөөгүй.','bad');return null;}
   return {sl,tp};
 }
 function openTrade(dir){
-  if(mode==='real'&&!live[sel].ok){ toast('Бодит үнэ хараахан ачаалагдаагүй байна.','bad'); return; }
-  const s=SYMS[sel], q=quote(sel);
-  let lots=parseFloat(document.getElementById('vol').value);
-  if(!(lots>0)){ toast('Эзлэхүүн буруу байна.','bad'); return; }
-
-  if(orderType==='pending'){
-    const trig=parseFloat(document.getElementById('trig').value);
-    if(isNaN(trig)){ toast('Идэвхжих үнэ оруулна уу.','bad'); return; }
-    const mkt=dir>0?q.ask:q.bid;
-    const {sl,tp}=readSLTP(trig,dir);
-    state.pending.push({id:state.nextId++, sym:sel, dir, lots, trig, below:trig<mkt, sl, tp, t:Date.now()});
-    document.getElementById('trig').value='';document.getElementById('sl').value='';document.getElementById('tp').value='';
-    toast('Хүлээгдэх '+(dir>0?'авах':'зарах')+' захиалга @ '+fmt(trig,s.dec),'good');
-    persist(); render(); return;
-  }
-
-  const open=dir>0?q.ask:q.bid;
-  const margin=lots*s.contract*open/s.lev;
-  if(margin>equity()-usedMargin()){ toast('Чөлөөт маржин хүрэлцэхгүй. Эзлэхүүнээ багасга.','bad'); return; }
-  const {sl,tp}=readSLTP(open,dir);
-  state.positions.push({id:state.nextId++, sym:sel, dir, lots, open, sl, tp, t:Date.now()});
-  document.getElementById('sl').value=''; document.getElementById('tp').value='';
-  toast((dir>0?'АВАХ':'ЗАРАХ')+' '+lots+' лот '+s.name+' @ '+fmt(open,s.dec),'good');
-  persist(); render();
+  if(!freshQuote(sel)||!accountFresh()){toast('Шинэ үнэ байхгүй. Захиалга түр зогссон.','bad');return;}
+  const s=SYMS[sel],q=quote(sel),lots=Number(document.getElementById('vol').value);
+  if(!validLots(lots,s.step)){toast('Лот хамгийн бага хэмжээ ба алхамтай тохирох ёстой.','bad');return;}
+  const open=dir>0?q.ask:q.bid,trigger=Number(document.getElementById('trig').value);
+  const kind=orderType==='pending'?pendingKind(dir,trigger,q):null;
+  if(orderType==='pending'&&!kind){toast('Хүчинтэй, одоогийн үнээс ялгаатай trigger оруул.','bad');return;}
+  const stops=readSLTP(orderType==='pending'?trigger:(dir>0?q.bid:q.ask),dir);if(!stops)return;
+  const price=orderType==='pending'?trigger:open;
+  if(lots*s.contract*price/leverageOf(sel)>equity()-usedMargin()){toast('Чөлөөт маржин хүрэлцэхгүй.','bad');return;}
+  if(orderType==='pending'){state.pending.push({id:state.nextId++,sym:sel,dir,lots,trig:trigger,below:trigger<open,kind,...stops,t:Date.now()});toast(kind+' @ '+fmt(trigger,s.dec),'good');}
+  else{state.positions.push({id:state.nextId++,sym:sel,dir,lots,open,...stops,t:Date.now()});toast((dir>0?'Buy':'Sell')+' '+lots+' лот @ '+fmt(open,s.dec),'good');}
+  ['trig','sl','tp'].forEach(id=>document.getElementById(id).value='');persist();render();
 }
 function fillPending(po){
-  const s=SYMS[po.sym], q=quote(po.sym), open=po.dir>0?q.ask:q.bid;
-  const margin=po.lots*s.contract*open/s.lev;
-  if(margin>equity()-usedMargin()){ toast('Хүлээгдэх захиалга идэвхжсэн ч маржин хүрэлцсэнгүй — цуцлав.','bad'); return false; }
-  state.positions.push({id:po.id, sym:po.sym, dir:po.dir, lots:po.lots, open, sl:po.sl, tp:po.tp, t:Date.now()});
-  toast('Хүлээгдэх захиалга идэвхжлээ · '+s.name+' @ '+fmt(open,s.dec),'good');
-  return true;
+  const s=SYMS[po.sym],q=quote(po.sym),open=po.dir>0?q.ask:q.bid;
+  if(!freshQuote(po.sym)||!accountFresh())return false;
+  if(po.lots*s.contract*open/leverageOf(po.sym)>equity()-usedMargin()){toast('Pending захиалга: маржин хүрэлцээгүй тул цуцлав.','bad');return false;}
+  state.positions.push({id:po.id,sym:po.sym,dir:po.dir,lots:po.lots,open,sl:po.sl,tp:po.tp,t:Date.now()});toast((po.kind||'Pending')+' биеллээ @ '+fmt(open,s.dec),'good');return true;
 }
 function checkPending(){
-  for(let i=state.pending.length-1;i>=0;i--){
-    const po=state.pending[i], q=quote(po.sym), px=po.dir>0?q.ask:q.bid;
-    const hit = po.below ? px<=po.trig : px>=po.trig;
-    if(hit){ state.pending.splice(i,1); fillPending(po); persist(); }
-  }
+  if(!accountFresh())return;
+  for(let i=state.pending.length-1;i>=0;i--){const po=state.pending[i];if(!freshQuote(po.sym))continue;const q=quote(po.sym),px=po.dir>0?q.ask:q.bid;if(po.below?px<=po.trig:px>=po.trig){state.pending.splice(i,1);fillPending(po);persist();}}
 }
 function cancelPending(id){ const i=state.pending.findIndex(p=>p.id===id); if(i<0)return;
   state.pending.splice(i,1); toast('Хүлээгдэх захиалга цуцлагдлаа.'); persist(); render(); }
 
 function modifyPosition(id){
-  const p=state.positions.find(x=>x.id===id); if(!p)return;
-  const s=SYMS[p.sym];
-  const slIn=prompt('Шинэ Stop Loss үнэ ('+(p.sl!==null?p.sl:'хоосон')+'). Хоосон орхивол хэвээр, "0" бол устгана:', p.sl!==null?p.sl:'');
-  if(slIn!==null){ if(slIn.trim()==='0')p.sl=null; else if(slIn.trim()!==''){ const v=parseFloat(slIn); if(!isNaN(v)){ if((p.dir>0&&v<p.open)||(p.dir<0&&v>p.open))p.sl=v; else toast('SL буруу талд байна — өөрчлөгдсөнгүй.','bad'); } } }
-  const tpIn=prompt('Шинэ Take Profit үнэ ('+(p.tp!==null?p.tp:'хоосон')+'). "0" бол устгана:', p.tp!==null?p.tp:'');
-  if(tpIn!==null){ if(tpIn.trim()==='0')p.tp=null; else if(tpIn.trim()!==''){ const v=parseFloat(tpIn); if(!isNaN(v)){ if((p.dir>0&&v>p.open)||(p.dir<0&&v<p.open))p.tp=v; else toast('TP буруу талд байна — өөрчлөгдсөнгүй.','bad'); } } }
-  toast('Позиц шинэчлэгдлээ.','good'); persist(); render();
+  const p=state.positions.find(x=>x.id===id);if(!p||!freshQuote(p.sym)){toast('Шинэ үнэ байхгүй.','bad');return;}
+  const q=quote(p.sym),ref=p.dir>0?q.bid:q.ask;
+  const a=prompt('Stop Loss (0 = устгах, хоосон = хэвээр):',p.sl??'');if(a===null)return;
+  const b=prompt('Take Profit (0 = устгах, хоосон = хэвээр):',p.tp??'');if(b===null)return;
+  const parse=(v,old)=>v.trim()===''?old:Number(v)===0?null:Number(v);
+  const sl=parse(a,p.sl),tp=parse(b,p.tp);
+  if(!validStops(sl,tp,p.dir,ref)){toast('SL/TP одоогийн хаалтын үнэтэй тохирохгүй.','bad');return;}
+  p.sl=sl;p.tp=tp;persist();render();toast('SL/TP шинэчлэгдлээ.','good');
 }
-
-function closeTrade(id, silent){
-  const i=state.positions.findIndex(p=>p.id===id); if(i<0)return;
-  const p=state.positions[i], s=SYMS[p.sym], pnl=pnlOf(p), q=quote(p.sym);
-  state.balance+=pnl;
-  state.curve.push(state.balance); if(state.curve.length>400)state.curve.shift();
-  state.history.unshift({sym:p.sym, dir:p.dir, lots:p.lots, open:p.open, close:p.dir>0?q.bid:q.ask, pnl, t:Date.now()});
-  if(state.history.length>200)state.history.pop();
-  state.positions.splice(i,1);
-  if(!silent) toast('Хаалаа · '+(pnl>=0?'+':'')+fmt(pnl,2)+' $', pnl>=0?'good':'bad');
-  persist(); render();
+function partialClose(id){const p=state.positions.find(x=>x.id===id);if(!p)return;const v=prompt('Хаах лот (нийт '+p.lots+'):',String(SYMS[p.sym].step));if(v!==null)closeTrade(id,false,Number(v));}
+function closeTrade(id,silent,lotsToClose){
+  const i=state.positions.findIndex(p=>p.id===id);if(i<0)return false;
+  const p=state.positions[i],s=SYMS[p.sym];
+  if(!freshQuote(p.sym)){if(!silent)toast('Шинэ үнэ байхгүй. Хаалт хийгдээгүй.','bad');return false;}
+  const lots=lotsToClose===undefined?p.lots:lotsToClose,remain=Number((p.lots-lots).toFixed(8));
+  if(!validLots(lots,s.step)||remain<0||(remain>0&&!validLots(remain,s.step))){toast('Хаах лот буруу.','bad');return false;}
+  const q=quote(p.sym),close=p.dir>0?q.bid:q.ask,pnl=(close-p.open)*s.contract*lots*p.dir;
+  state.balance+=pnl;state.curve.push(state.balance);if(state.curve.length>400)state.curve.shift();
+  state.history.unshift({sym:p.sym,dir:p.dir,lots,open:p.open,close,pnl,t:Date.now()});if(state.history.length>200)state.history.pop();
+  if(remain===0)state.positions.splice(i,1);else p.lots=remain;
+  if(!silent)toast('Хаалаа · '+money(pnl),pnl>=0?'good':'bad');persist();render();return true;
 }
 function checkSLTP(){
   [...state.positions].forEach(p=>{
+    if(!freshQuote(p.sym))return;
     const q=quote(p.sym); const price=p.dir>0?q.bid:q.ask;
     if(p.sl!==null && ((p.dir>0&&price<=p.sl)||(p.dir<0&&price>=p.sl))){ closeTrade(p.id,true); toast('Stop-loss биеллээ · '+SYMS[p.sym].name,'bad'); }
     else if(p.tp!==null && ((p.dir>0&&price>=p.tp)||(p.dir<0&&price<=p.tp))){ closeTrade(p.id,true); toast('Take-profit биеллээ · '+SYMS[p.sym].name,'good'); }
   });
 }
 function checkStopout(){
-  const um=usedMargin(); if(um<=0)return;
+  const um=usedMargin(); if(um<=0||!accountFresh())return;
   const lvl=equity()/um*100;
-  if(lvl<STOPOUT && state.positions.length){
+  if(lvl<=STOPOUT && state.positions.length){
     // хамгийн их алдагдалтайг албадан хаа (margin call / stop out)
     let worst=state.positions[0]; state.positions.forEach(p=>{ if(pnlOf(p)<pnlOf(worst))worst=p; });
     closeTrade(worst.id,true);
@@ -670,12 +665,15 @@ function checkStopout(){
 
 /* ---------- Render ---------- */
 const $=id=>document.getElementById(id);
-function fmt(n,d=2){ return Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}); }
-function money(n){ return (n<0?'-$':'$')+fmt(Math.abs(n),2); }
+function fmt(n,d=2){ if(n==null||!Number.isFinite(Number(n)))return '—'; return Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}); }
+function money(n){ if(!Number.isFinite(n))return '—'; return (n<0?'-$':'$')+fmt(Math.abs(n),2); }
 
 function render(){
   // account
   const eq=equity(), um=usedMargin(), fl=floating();
+  const ready=freshQuote(sel)&&accountFresh();
+  $('buyBtn').disabled=$('sellBtn').disabled=!ready;
+  $('feedStatus').textContent=mode==='sim'?'Зохиомол үнэ · бодит зах зээл биш':(ready?'Binance spot · '+new Date(live[sel].last).toLocaleTimeString('mn-MN',{timeZone:'Asia/Ulaanbaatar'})+' UB · виртуал USDT':'Үнэ хүлээж байна / хуучирсан · захиалга түр зогссон');
   $('aBalance').textContent=money(state.balance);
   $('aEquity').textContent=money(eq);
   $('aFree').textContent=money(eq-um);
@@ -687,7 +685,7 @@ function render(){
   const st=$('symtabs'), keys=modeKeys();
   if(st.dataset.mode!==mode){
     st.dataset.mode=mode;
-    st.innerHTML=keys.map(k=>`<div class="symtab" data-k="${k}"><span class="s">${k}</span><span class="p" id="tabp_${k}"></span></div>`).join('');
+    st.innerHTML=keys.map(k=>`<div class="symtab" data-k="${k}"><span class="s">${symbolName(k)}</span><span class="p" id="tabp_${k}"></span></div>`).join('');
     [...st.children].forEach(el=>el.onclick=()=>{ sel=el.dataset.k; draft=null; selId=null; resetTicket(); render(); onRealView(); });
   }
   keys.forEach(k=>{ $('tabp_'+k).textContent=live[k].mid==null?'…':fmt(live[k].mid,SYMS[k].dec); });
@@ -708,7 +706,7 @@ function render(){
   } else { $('chChg').textContent='…'; $('chChg').className='q'; }
   $('sellP').textContent=px(q.bid); $('buyP').textContent=px(q.ask);
   const lots=parseFloat($('vol').value)||0;
-  $('notional').textContent=`1 лот = ${fmt(s.contract,0)} нэгж · хөшүүрэг 1:${s.lev} · энэ захиалгын маржин ≈ ${money(lots*s.contract*(L.mid||0)/s.lev)}`;
+  $('notional').textContent=`1 лот = ${fmt(s.contract,0)} нэгж · хөшүүрэг 1:${leverageOf(sel)} · маржин ≈ ${money(has?lots*s.contract*L.mid/leverageOf(sel):NaN)}`;
 
   drawChart();
   renderTable();
@@ -1029,19 +1027,19 @@ function renderTable(){
     state.positions.forEach(p=>{
       const s=SYMS[p.sym], q=quote(p.sym), now=p.dir>0?q.bid:q.ask, pnl=pnlOf(p);
       rows.push(`<tr>
-        <td>${p.sym}</td>
+        <td>${symbolName(p.sym)}</td>
         <td><span class="pill ${p.dir>0?'buy':'sell'}">${p.dir>0?'АВАХ':'ЗАРАХ'}</span></td>
         <td>${fmt(p.lots,2)}</td><td>${fmt(p.open,s.dec)}</td><td>${fmt(now,s.dec)}</td>
         <td>${p.sl!==null?fmt(p.sl,s.dec):'—'} / ${p.tp!==null?fmt(p.tp,s.dec):'—'}</td>
         <td>${money(marginOf(p))}</td>
         <td class="${pnl>=0?'up':'down'}">${pnl>=0?'+':''}${fmt(pnl,2)}</td>
-        <td style="white-space:nowrap"><button class="modbtn" onclick="modifyPosition(${p.id})">✎ SL/TP</button><button class="closebtn" onclick="closeTrade(${p.id})">Хаах</button></td></tr>`);
+        <td style="white-space:nowrap"><button class="modbtn" onclick="modifyPosition(${p.id})">✎ SL/TP</button><button class="closebtn" onclick="closeTrade(${p.id})">Хаах</button><button class="modbtn" onclick="partialClose(${p.id})">Хэсэгчлэх</button></td></tr>`);
     });
     state.pending.forEach(p=>{
       const s=SYMS[p.sym];
       rows.push(`<tr style="opacity:.82">
-        <td>${p.sym}</td>
-        <td><span class="pill pend">${p.dir>0?'АВАХ':'ЗАРАХ'} ⏳</span></td>
+        <td>${symbolName(p.sym)}</td>
+        <td><span class="pill pend">${p.kind||((p.dir>0?'Buy ':'Sell ')+(p.below===(p.dir>0)?'Limit':'Stop'))} ⏳</span></td>
         <td>${fmt(p.lots,2)}</td><td>${fmt(p.trig,s.dec)}</td><td>хүлээж буй</td>
         <td>${p.sl!==null?fmt(p.sl,s.dec):'—'} / ${p.tp!==null?fmt(p.tp,s.dec):'—'}</td>
         <td>—</td><td>—</td>
@@ -1055,7 +1053,7 @@ function renderTable(){
     tb.innerHTML=`<tr><td colspan="6" style="color:var(--amber)">Нийт ${state.history.length} арилжаа · Хожих хувь ${fmt(wr,0)}% · Нийт ${money(state.history.reduce((a,h)=>a+h.pnl,0))}</td></tr>`+
     state.history.map(h=>{
       const s=SYMS[h.sym];
-      return `<tr><td>${h.sym}</td><td><span class="pill ${h.dir>0?'buy':'sell'}">${h.dir>0?'АВАХ':'ЗАРАХ'}</span></td>
+      return `<tr><td>${symbolName(h.sym)}</td><td><span class="pill ${h.dir>0?'buy':'sell'}">${h.dir>0?'АВАХ':'ЗАРАХ'}</span></td>
         <td>${fmt(h.lots,2)}</td><td>${fmt(h.open,s.dec)}</td><td>${fmt(h.close,s.dec)}</td>
         <td class="${h.pnl>=0?'up':'down'}">${h.pnl>=0?'+':''}${fmt(h.pnl,2)} $</td></tr>`;
     }).join('');
@@ -1074,9 +1072,8 @@ function renderStats(){
   const exp= total/H.length;
   const best=Math.max(...H.map(h=>h.pnl)), worst=Math.min(...H.map(h=>h.pnl));
   // max drawdown on curve
-  let peak=state.curve[0], maxDD=0;
-  state.curve.forEach(v=>{ peak=Math.max(peak,v); maxDD=Math.max(maxDD,(peak-v)); });
-  const ddPct= peak>0?maxDD/peak*100:0;
+  let peak=state.curve[0], maxDD=0,ddPct=0;
+  state.curve.forEach(v=>{ peak=Math.max(peak,v); maxDD=Math.max(maxDD,peak-v); if(peak>0)ddPct=Math.max(ddPct,(peak-v)/peak*100); });
   const c=(v)=>v>=0?'up':'down';
   box.innerHTML=`
    <div class="stat-grid">
@@ -1087,7 +1084,7 @@ function renderStats(){
      <div class="scard"><div class="k">Дундаж ашиг</div><div class="v up">${money(avgW)}</div></div>
      <div class="scard"><div class="k">Дундаж алдагдал</div><div class="v down">${money(-avgL)}</div></div>
      <div class="scard"><div class="k">Хамгийн их / бага</div><div class="v"><span class="up">+${fmt(best,0)}</span> / <span class="down">${fmt(worst,0)}</span></div></div>
-     <div class="scard"><div class="k">Max drawdown</div><div class="v down">${money(maxDD)} · ${fmt(ddPct,1)}%</div></div>
+     <div class="scard"><div class="k">Balance drawdown</div><div class="v down">${money(maxDD)} · ${fmt(ddPct,1)}%</div></div>
    </div>
    <div class="eqwrap"><div class="t">Хөрөнгийн муруй (equity curve) — хаагдсан арилжаа бүрийн дараах үлдэгдэл</div><canvas id="eqCanvas"></canvas></div>
    <div style="font-family:'JetBrains Mono',monospace;font-size:.66rem;color:var(--muted);margin-top:14px;line-height:1.6">
@@ -1122,7 +1119,7 @@ function drawEquity(){
    Binance дээр XAU/USD, EUR/USD шууд байхгүй тул ойролцоо хослол ашиглана:
    PAXG = 1 трой унц алтаар баталгаажсан токен, EUR/USDT ≈ EUR/USD. */
 const REAL={
-  XAUUSD:{bin:'PAXGUSDT', name:'XAU/USD алт (PAXG)'},
+  XAUUSD:{bin:'PAXGUSDT', name:'PAXG/USDT (алтны токен)'},
   BTCUSD:{bin:'BTCUSDT',  name:'BTC/USDT'},
   ETHUSD:{bin:'ETHUSDT',  name:'ETH/USDT'},
   EURUSD:{bin:'EURUSDT',  name:'EUR/USDT'},
@@ -1160,6 +1157,7 @@ async function loadKlines(k,m,force){
   L.fetched[m]=Date.now();
 }
 function applyBook(k,bid,ask){
+  if(!validQuote({bid,ask}))return;
   const L=liveReal[k]; L.bid=bid; L.ask=ask; L.mid=(bid+ask)/2; L.ok=true; L.last=Date.now();
 }
 async function loadTickers(){
@@ -1179,7 +1177,7 @@ function openWS(){
   catch(e){ startPoll(); return; }
   ws=sock;
   sock.onopen=()=>{ if(ws===sock){ wsRetry=0; stopPoll(); } };
-  sock.onmessage=e=>{ if(ws===sock) onWsMsg(JSON.parse(e.data)); };
+  sock.onmessage=e=>{ if(ws===sock){try{onWsMsg(JSON.parse(e.data));}catch(_){}} };
   sock.onclose=()=>{
     if(ws!==sock||mode!=='real') return;
     ws=null; wsRetry++; wsHost++; startPoll();          // тасарвал REST-ээр үргэлжлүүлж, дахин холбогдоно
@@ -1211,8 +1209,9 @@ async function pollOnce(){
   catch(e){ if(++pollFails>=3) failReal(); }
 }
 function failReal(){
-  toast('Бодит үнэ ачааллахад алдаа гарлаа — Симуляци горим руу буцлаа.','bad',5000);
-  setMode('sim');
+  REAL_KEYS.forEach(k=>liveReal[k].ok=false);
+  toast('Binance үнэ тасарлаа. Захиалга түр зогссон; дахин холбогдоно.','bad',5000);
+  render();startPoll();
 }
 // Бодит горимд хэрэгсэл/timeframe солиход: лааг (кэштэй) ачаалж, WebSocket-ийн лааны урсгалыг солино
 function onRealView(){
@@ -1225,7 +1224,7 @@ function updateModeUI(){
   const real=mode==='real';
   [...$('modeToggle').children].forEach(b=>b.classList.toggle('on',b.dataset.mode===mode));
   $('modeNote').textContent=real
-    ? 'Binance-ийн бодит цагийн үнэ · алт = PAXG, евро = EUR/USDT (ойролцоо хослол) · данс виртуал'
+    ? 'Binance spot үнэ · PAXG/USDT, EUR/USDT нь MT4/MT5 CFD үнэ биш · данс виртуал'
     : 'Санамсаргүй үнэ · хязгааргүй, аюулгүй дадлага';
   $('simbar').innerHTML=real
     ? '<b>⚠ Бодит үнэ · зөвхөн үзүүлэн</b><span>Бодит зах зээлийн үнэ ашиглаж байна. Данс виртуал — <b>бодит мөнгөөр арилжаа хийгдэхгүй</b>.</span>'
@@ -1261,9 +1260,16 @@ function toast(msg,kind,ms){ const t=$('toast'); t.textContent=msg; t.className=
 function startLoop(){ clearInterval(timer); if(running&&mode==='sim') timer=setInterval(tick, baseInterval/speed); }
 $('playBtn').onclick=()=>{ if(mode==='real') return realOnly(); running=!running; $('playBtn').textContent=running?'⏸ Зогсоох':'▶ Үргэлжлүүлэх'; $('playBtn').classList.toggle('on',!running); startLoop(); };
 [...$('speeds').children].forEach(b=>b.onclick=()=>{ if(mode==='real') return realOnly(); speed=+b.dataset.s; [...$('speeds').children].forEach(x=>x.classList.toggle('on',x===b)); startLoop(); });
-$('resetBtn').onclick=async()=>{ if(!confirm((mode==='real'?'Бодит үнийн':'Симуляцийн')+' демо дансыг $10,000 болгож шинэчлэх үү? Түүх, позиц бүгд устана.'))return;
-  state=accts[mode]=freshAcct(); await persist(); render(); toast('Данс шинэчлэгдлээ · $10,000','good'); };
-
+$('resetBtn').onclick=async()=>{if(!confirm('Демо дансны түүх, позиц бүгд устана. Шинэчлэх үү?'))return;
+  const {startBalance,leverage}=state;state=accts[mode]=freshAcct();Object.assign(state,{startBalance,leverage,balance:startBalance,curve:[startBalance]});await persist();render();toast('Данс шинэчлэгдлээ','good');};
+$('settingsBtn').onclick=async()=>{
+  if(state.positions.length||state.pending.length||state.history.length){toast('Эхлээд дансаа шинэчилнэ үү.','bad');return;}
+  const b=prompt('Виртуал эхлэх хөрөнгө (100–1000000):',String(state.startBalance));if(b===null)return;
+  const l=prompt('Хөшүүргийн дээд хязгаар: 1, 10, 20, 30, 50, 100',String(state.leverage));if(l===null)return;
+  const balance=Number(b),leverage=Number(l);
+  if(!Number.isFinite(balance)||balance<100||balance>1000000||![1,10,20,30,50,100].includes(leverage)){toast('Дансны тохиргоо буруу.','bad');return;}
+  Object.assign(state,{startBalance:balance,balance,curve:[balance],leverage});await persist();render();toast('Демо тохиргоо хадгалагдлаа','good');
+};
 document.querySelectorAll('.ltab').forEach(t=>t.onclick=()=>{ ledgerView=t.dataset.v;
   document.querySelectorAll('.ltab').forEach(x=>x.classList.toggle('on',x===t)); renderTable(); });
 
@@ -1277,21 +1283,14 @@ document.querySelectorAll('.ltab').forEach(t=>t.onclick=()=>{ ledgerView=t.datas
 
 // risk-based lot sizing
 $('sizeBtn').onclick=()=>{
-  const s=SYMS[sel], q=quote(sel);
-  const slV=parseFloat($('sl').value);
-  if(isNaN(slV)){ $('rsOut').textContent='Эхлээд Stop Loss үнэ оруулна уу — лотыг тэрнээс тооцоолно.'; return; }
-  const riskPct=parseFloat($('riskpct').value)||0;
-  const riskMoney=equity()*riskPct/100;
-  const entry= orderType==='pending' ? (parseFloat($('trig').value)||q.ask) : q.ask;
-  const dist=Math.abs(entry-slV);
-  if(dist<=0){ $('rsOut').textContent='Орох үнэ ба SL ялгаатай байх ёстой.'; return; }
-  const lots=riskMoney/(dist*s.contract);
-  const rounded=Math.max(s.step, Math.floor(lots/s.step)*s.step);
-  $('vol').value=rounded.toFixed(2);
-  $('rsOut').textContent=`Дансныхаа ${riskPct}% (${money(riskMoney)})-ийг л эрсдэхэд ≈ ${rounded.toFixed(2)} лот. SL хүрвэл яг ${money(riskMoney)} алдана.`;
-  render();
+  const s=SYMS[sel],q=quote(sel),dir=Number($('riskSide').value),sl=Number($('sl').value),pct=Number($('riskpct').value);
+  if(!freshQuote(sel)||!accountFresh()||!Number.isFinite(pct)||pct<=0||pct>100){$('rsOut').textContent='Үнэ эсвэл эрсдэлийн хувь буруу.';return;}
+  const entry=orderType==='pending'?Number($('trig').value):(dir>0?q.ask:q.bid);
+  if(!Number.isFinite(entry)||entry<=0||!validStops(sl,null,dir,orderType==='pending'?entry:(dir>0?q.bid:q.ask))){$('rsOut').textContent='Орох үнэ, SL болон Buy/Sell чиглэлээ шалга.';return;}
+  const risk=equity()*pct/100,dist=Math.abs(entry-sl),rounded=riskLots(risk,dist,s.contract,s.step);
+  if(rounded<s.step){$('vol').value='';$('rsOut').textContent='Эрсдэлийн хязгаарт хамгийн бага лот ч багтахгүй. Захиалга нээхгүй.';render();return;}
+  $('vol').value=rounded.toFixed(2);$('rsOut').textContent='Лот: '+rounded.toFixed(2)+' · төлөвлөсөн алдагдал '+money(rounded*dist*s.contract)+' (gap, slippage, нэмэлт зардал ороогүй).';render();
 };
-
 $('buyBtn').onclick=()=>openTrade(1); $('sellBtn').onclick=()=>openTrade(-1);
 $('volPlus').onclick=()=>{ const v=$('vol'); v.value=(parseFloat(v.value||0)+SYMS[sel].step).toFixed(2); render(); };
 $('volMinus').onclick=()=>{ const v=$('vol'); v.value=Math.max(SYMS[sel].step,(parseFloat(v.value||0)-SYMS[sel].step)).toFixed(2); render(); };
@@ -1300,7 +1299,7 @@ window.addEventListener('resize',()=>{ drawChart(); if(ledgerView==='stats')draw
 
 /* ---- Keyboard shortcuts ---- */
 document.addEventListener('keydown',e=>{
-  if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA') return;
+  if(['INPUT','TEXTAREA','SELECT','BUTTON'].includes(e.target.tagName)||e.target.isContentEditable) return;
   if(e.key==='Escape'){ selId=null; setTool('cursor'); return; }
   if((e.key==='Delete'||e.key==='Backspace')&&selId){
     e.preventDefault(); drawings[sel]=drawings[sel].filter(d=>d.id!==selId); selId=null; drawChart(); toast('Зураг устгагдлаа.'); return;
@@ -1310,6 +1309,7 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='x'||e.key==='X'){
     if(!state.positions.length){ toast('Хаах позиц алга.'); return; }
     if(!confirm('Нээлттэй '+state.positions.length+' позицийг бүгдийг хаах уу?')) return;
+    if(!accountFresh()){toast('Үнэ хуучирсан. Бүгдийг хаах боломжгүй.','bad');return;}
     [...state.positions].forEach(p=>closeTrade(p.id,true));
     toast('Бүх позиц хаагдлаа.','good'); persist(); render();
   }
@@ -1341,17 +1341,21 @@ $('startBtn').onclick=async()=>{ $('onboard').classList.remove('show'); await st
 $('onboard').addEventListener('click',e=>{ if(e.target===$('onboard')) $('onboard').classList.remove('show'); });
 
 const ACCT_KEY={sim:'demoAcct', real:'demoAcctReal'};
-async function persist(){ await store.set(ACCT_KEY[mode], {balance:state.balance, history:state.history, curve:state.curve, nextId:state.nextId}); }
+async function persist(){const a=state,m=mode;const quotes=Object.fromEntries(modeKeys().map(k=>[k,{mid:live[k].mid,bid:live[k].bid,ask:live[k].ask}]));await store.set(ACCT_KEY[m],{...a,quotes});}
 
 /* ---------- Boot ---------- */
 (async function(){
   initLive();
   for(const m of ['sim','real']){
     const saved=await store.get(ACCT_KEY[m]), a=accts[m];
-    if(saved && typeof saved.balance==='number'){ a.balance=saved.balance; a.history=saved.history||[]; a.curve=saved.curve&&saved.curve.length?saved.curve:[a.balance]; a.nextId=saved.nextId||1; }
+    if(saved&&Number.isFinite(saved.balance)){a.balance=saved.balance;a.startBalance=saved.startBalance||START_BAL;a.leverage=saved.leverage||100;a.history=saved.history||[];a.curve=saved.curve&&saved.curve.length?saved.curve:[a.balance];a.nextId=saved.nextId||1;
+ a.positions=Array.isArray(saved.positions)?saved.positions:[];a.pending=Array.isArray(saved.pending)?saved.pending:[];
+ for(const [k,v] of Object.entries(saved.quotes||{})){if(m==='sim'&&liveSim[k]&&Number.isFinite(v.mid)&&v.mid>0){const L=liveSim[k],ratio=v.mid/L.mid;for(const bar of [...L.candles,L.cur])for(const field of ['o','h','l','c'])bar[field]*=ratio;L.mid=v.mid;}else if(m==='real'&&liveReal[k]&&validQuote(v)){Object.assign(liveReal[k],v,{last:0,ok:false});}}
+ }
   }
   // Анх үргэлж Симуляци горимоор нээгдэнэ
   resetTicket(); render(); startLoop();
+  setInterval(()=>{if(mode==='real')render();if(state.positions.length||state.pending.length)persist();},5000);
   const seen=await store.get('demoSeen');
   if(!seen) $('onboard').classList.add('show');
 })();
