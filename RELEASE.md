@@ -38,3 +38,6 @@ These are measurements from one CI environment, not a guarantee for every device
 No live broker orders, no broker account credentials, no real CFD execution feed, no generative AI API. Binance spot and synthetic quotes are distinct; simulated costs are approximations. Backtest Short is synthetic, not a margin borrowing/liquidation simulator. Data are stored in the local browser; no cross-device synchronization. Provider availability can change. An educational score is not a verified measure of profitability or real trading readiness.
 
 Freeze feature development unless a reproducible defect or an explicit new scope is requested. Keep RC.7 designation until manual acceptance is recorded.
+
+## Additional automated mobile coverage
+Added Android-like Chromium and iPhone-like WebKit touch interaction tests, including navigation, guide and journal persistence, backtest and exam. These are emulated browser profiles, not physical device installation or offline Safari verification. Results pending CI.

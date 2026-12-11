@@ -8,14 +8,14 @@ permissions:
 jobs:
   checks:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - name: Unit and static tests
-        run: for f in tests/*.cjs; do if [ "$f" != "tests/browser.cjs" ] && [ "$f" != "tests/responsive.cjs" ] && [ "$f" != "tests/production.cjs" ] && [ "$f" != "tests/live-providers.cjs" ] && [ "$f" != "tests/lighthouse.cjs" ]; then node "$f" || exit 1; fi; done
+        run: for f in tests/*.cjs; do if [ "$f" != "tests/browser.cjs" ] && [ "$f" != "tests/responsive.cjs" ] && [ "$f" != "tests/production.cjs" ] && [ "$f" != "tests/live-providers.cjs" ] && [ "$f" != "tests/lighthouse.cjs" ] && [ "$f" != "tests/mobile-engines.cjs" ]; then node "$f" || exit 1; fi; done
       - name: Install browser test dependency
         run: npm install --no-save --no-package-lock playwright@1.58.2
       - name: Install Chromium
@@ -24,6 +24,10 @@ jobs:
         run: node tests/browser.cjs
       - name: Responsive checks
         run: node tests/responsive.cjs
+      - name: Install WebKit
+        run: npx playwright install --with-deps webkit
+      - name: Mobile touch and cross-engine checks
+        run: node tests/mobile-engines.cjs
   production:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: checks
