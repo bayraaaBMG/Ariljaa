@@ -1,0 +1,12 @@
+function summarize(payload){
+ if(payload?.status!=='REQUEST_SUCCEEDED'||!Array.isArray(payload?.Results?.series))throw Error('BLS response');
+ const config=[['CUSR0000SA0','CPI (MoM)','pct'],['CUUR0000SA0','CPI (YoY)','yoy'],['CES0000000001','NFP (MoM)','diff'],['LNS14000000','Ажилгүйдлийн түвшин','level']];
+ return config.map(([id,name,kind])=>{
+ const rows=(payload.Results.series.find(s=>s.seriesID===id)?.data||[]).filter(r=>/^\d{4}$/.test(r.year)&&/^M(0[1-9]|1[0-2])$/.test(r.period)&&String(r.value).trim()!==''&&Number.isFinite(Number(r.value))).map(r=>({month:r.year+'-'+r.period.slice(1),index:Number(r.year)*12+Number(r.period.slice(1))-1,value:Number(r.value)})).sort((a,b)=>b.index-a.index);
+ const byIndex=new Map(rows.map(r=>[r.index,r.value]));const value=r=>{if(!r)return null;if(kind==='level')return r.value;const past=byIndex.get(r.index-(kind==='yoy'?12:1));if(!Number.isFinite(past)||(kind!=='diff'&&past===0))return null;return kind==='diff'?r.value-past:(r.value/past-1)*100;};
+ const latest=rows[0],prev=rows.find(r=>r.index===latest?.index-1);
+ const round=v=>v==null?null:Number(v.toFixed(kind==='diff'?1:2));
+ return {id,name,unit:kind==='diff'?'мянган ажлын байр':'%',actual:round(value(latest)),previous:round(value(prev)),period:latest?.month||null,previousPeriod:prev?.month||null,forecast:null};
+ });
+}
+async function handler(req,res){if(req.method!=='GET'){res.status(405).json({error:'GET only'});return;}try{const y=new Date().getUTCFullYear();const r=await fetch('https://api.bls.gov/publicAPI/v1/timeseries/data/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({seriesid:['CUSR0000SA0','CUUR0000SA0','CES0000000001','LNS14000000'],startyear:String(y-2),endyear:String(y)}),signal:AbortSignal.timeout(8000)});if(!r.ok)throw Error('HTTP');const items=summarize(await r.json());if(!items.some(x=>x.actual!==null))throw Error('No data');res.setHeader('Cache-Control','public, s-maxage=21600, stale-while-revalidate=3600');res.status(200).json({fetchedAt:new Date().toISOString(),source:'BLS',items});}catch(e){res.setHeader('Cache-Control','public, s-maxage=300');res.status(503).json({error:'BLS түр холбогдохгүй байна.'});}}module.exports=handler;module.exports.summarize=summarize;
