@@ -399,7 +399,7 @@ body[data-mobile-view="trade"] .ledger,body[data-mobile-view="history"] .ledger{
   </div>
   <div class="simbar" role="note" id="simbar">
     <b>⚠ Зөвхөн симуляци</b>
-    <span>Бүх үнэ зохиомол. Энд хийсэн арилжаа <b>бодит мөнгөнд шилждэггүй</b>, бодит зах зээлийн үр дүнг ч илэрхийлэхгүй.</span>
+    <span>Бүх үнэ зохиомол. Энэ горим офлайн ажиллана. Энд хийсэн арилжаа <b>бодит мөнгөнд шилждэггүй</b>, бодит зах зээлийн үр дүнг ч илэрхийлэхгүй.</span>
   </div>
   <div class="kb-hint">
     ⌨ <b>B</b> авах &nbsp;·&nbsp; <b>S</b> зарах &nbsp;·&nbsp; <b>X</b> бүгдийг хаах &nbsp;·&nbsp; <b>Space</b> зогсоох/үргэлжлүүлэх &nbsp;·&nbsp; <b>1/2/4</b> хурд &nbsp;·&nbsp; <b>Esc</b> зураг цуцлах &nbsp;·&nbsp; <b>Del</b> сонгосон зургийг устгах
@@ -654,7 +654,7 @@ function quote(k){
 function notionalOf(p){ return p.lots*SYMS[p.sym].contract*live[p.sym].mid; }
 function leverageOf(k){return Math.min(state.leverage||100,SYMS[k].lev);}
 function marginOf(p){ return p.lots*SYMS[p.sym].contract*p.open / leverageOf(p.sym); }
-function freshQuote(k){const L=live[k];return !!L&&validQuote(quote(k))&&(mode!=='real'||(L.ok&&Date.now()-L.last<=30000));}
+function freshQuote(k){const L=live[k];return !!L&&validQuote(quote(k))&&(mode!=='real'||((typeof navigator==='undefined'||navigator.onLine!==false)&&L.ok&&Date.now()-L.last<=30000));}
 function accountFresh(){return state.positions.every(p=>freshQuote(p.sym));}
 function symbolName(k){return mode==='real'?REAL[k].bin:k;}
 function tradeFee(lots){return lots*(state.feePerLot||0);}
@@ -1367,7 +1367,7 @@ function openWS(){
   sock.onclose=()=>{
     if(ws!==sock||mode!=='real') return;
     ws=null; wsRetry++; wsHost++; startPoll();          // тасарвал REST-ээр үргэлжлүүлж, дахин холбогдоно
-    if(wsRetry<=5) setTimeout(()=>{ if(mode==='real'&&!ws) openWS(); }, Math.min(30000,2000*wsRetry));
+    if(wsRetry<=5) setTimeout(()=>{ if(mode==='real'&&!ws&&navigator.onLine!==false) openWS(); }, Math.min(30000,2000*wsRetry));
   };
 }
 function closeWS(){ if(ws){ const s=ws; ws=null; s.onclose=null; s.close(); } }
@@ -1388,11 +1388,11 @@ function scheduleRender(){
   if(rq) return;
   rq=setTimeout(()=>{ rq=null; if(mode!=='real') return; checkPending(); checkSLTP(); checkStopout(); render(); },400);
 }
-function startPoll(){ if(pollT) return; pollT=setInterval(pollOnce,POLL_MS); }
+function startPoll(){ if(pollT||navigator.onLine===false) return; pollT=setInterval(pollOnce,POLL_MS); }
 function stopPoll(){ clearInterval(pollT); pollT=null; pollFails=0; }
 let pollBusy=false;
 async function pollOnce(){
-  if(pollBusy||mode!=='real')return;pollBusy=true;
+  if(pollBusy||mode!=='real'||navigator.onLine===false)return;pollBusy=true;
   try{await loadTickers();if(mode!=='real')return;pollFails=0;scheduleRender();await loadKlines(sel,tf,true);}
   catch(e){if(mode==='real'&&++pollFails>=3)failReal();}finally{pollBusy=false;}
 }
@@ -1422,6 +1422,7 @@ function updateModeUI(){
 }
 async function setMode(m){
   if(m===mode) return;
+  if(m==='real'&&navigator.onLine===false){toast('Интернэтгүй үед зөвхөн зохиомол үнийн симуляци ажиллана.','bad');return;}
   selBy[mode]=sel;
   mode=m; state=accts[m]; drawings=drawSets[m]; sel=selBy[m];historyAnchor=null;
   live=m==='real'?liveReal:liveSim;
@@ -1438,6 +1439,8 @@ async function setMode(m){
   }catch(e){ if(mode==='real') failReal(); }
 }
 [...$('modeToggle').children].forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+window.addEventListener('offline',()=>{if(mode==='real'){for(const k of REAL_KEYS)liveReal[k].ok=false;closeWS();stopPoll();render();toast('Интернэт тасарсан. Бодит үнээр захиалга өгөхгүй. Симуляци горим тусдаа ажиллана.','bad',5000);}});
+window.addEventListener('online',()=>{if(mode==='real'){startPoll();pollOnce();}});
 function realOnly(){ toast('Бодит горимд үнэ бодит цагаар явна — зогсоох, хурдлуулах боломжгүй.'); }
 
 /* ---------- Toast ---------- */
