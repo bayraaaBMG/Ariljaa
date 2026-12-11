@@ -1,0 +1,5 @@
+const assert=require('node:assert/strict');const {rss,ical,easternTime}=require('../api/market').parsers;
+assert.equal(easternTime([2026,1,12,8,30,0]),Date.UTC(2026,0,12,13,30));assert.equal(easternTime([2026,7,12,8,30,0]),Date.UTC(2026,6,12,12,30));
+const feed=(url)=>'<rss><channel><item><title>Fed &amp; rates</title><link>'+url+'</link><pubDate>Wed, 09 Dec 2026 19:00:00 GMT</pubDate></item></channel></rss>';
+assert.equal(rss(feed('https://www.federalreserve.gov/a.htm'))[0].title,'Fed & rates');assert.equal(rss(feed('https://evil.example')).length,0);
+assert.equal(ical('BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nSUMMARY:Consumer Price Index\r\nDTSTART;TZID=America/New_York:20261215T083000\r\nEND:VEVENT\r\nEND:VCALENDAR',Date.UTC(2026,11,10))[0].date,Date.UTC(2026,11,15,13,30));console.log('Market: 5 checks passed');

@@ -393,7 +393,7 @@ body[data-mobile-view="trade"] .ledger,body[data-mobile-view="history"] .ledger{
       <button data-mode="sim" class="on">◎ Симуляци</button>
       <button data-mode="real">● Binance үнэ</button>
     </div>
-    <span id="feedStatus" role="status" class="modenote"></span><span class="modenote" id="modeNote">Санамсаргүй үнэ · хязгааргүй, аюулгүй дадлага</span>
+    <span id="feedStatus" role="status" class="modenote"></span><span id="saveState" class="modenote" role="status"></span><span class="modenote" id="modeNote">Санамсаргүй үнэ · хязгааргүй, аюулгүй дадлага</span>
   </div>
   <div class="simbar" role="note" id="simbar">
     <b>⚠ Зөвхөн симуляци</b>
@@ -545,15 +545,15 @@ body[data-mobile-view="trade"] .ledger,body[data-mobile-view="history"] .ledger{
 const mem={};
 const store={
   async get(k){
-    try{ if(window.storage){ const r=await window.storage.get(k); return r?JSON.parse(r.value):null; } }catch(e){}
-    try{ const v=localStorage.getItem(k); if(v!==null) return JSON.parse(v); }catch(e){}
+    try{const v=localStorage.getItem(k);if(v!==null)return JSON.parse(v);}catch(e){}
+    try{if(window.storage){const r=await window.storage.get(k);if(r)return JSON.parse(r.value);}}catch(e){}
     return (k in mem)?mem[k]:null;
   },
   async set(k,v){
-    const json=JSON.stringify(v); let ok=false;
-    try{ if(window.storage){ await window.storage.set(k,json,false); ok=true; } }catch(e){}
-    try{ localStorage.setItem(k,json); }catch(e){}
-    mem[k]=v;
+    const json=JSON.stringify(v);let ok=false;mem[k]=JSON.parse(json);
+    try{localStorage.setItem(k,json);ok=true;}catch(e){}
+    if(!ok){try{if(window.storage){await window.storage.set(k,json,false);ok=true;}}catch(e){}}
+    if(!ok&&k.startsWith('demoAcct')){const el=document.getElementById('saveState');if(el)el.textContent='Төхөөрөмжийн хадгалалт боломжгүй · дахин нээхэд өгөгдөл алдагдаж болно';}
   }
 };
 
@@ -1459,15 +1459,29 @@ $('onboard').addEventListener('click',e=>{ if(e.target===$('onboard')) $('onboar
 const ACCT_KEY={sim:'demoAcct', real:'demoAcctReal'};
 async function persist(){const a=state,m=mode;const quotes=Object.fromEntries(modeKeys().map(k=>[k,{mid:live[k].mid,bid:live[k].bid,ask:live[k].ask}]));await store.set(ACCT_KEY[m],{...a,quotes,simClock:m==='sim'?simTime():null});}
 
+function restoreAccount(saved,mode,syms,realKeys,start){
+ const allowed=k=>Object.prototype.hasOwnProperty.call(syms,k)&&(mode==='sim'||realKeys.includes(k));
+ const positive=v=>Number.isFinite(v)&&v>0, finite=v=>Number.isFinite(v), direction=v=>v===1||v===-1;
+ const lots=(n,k)=>positive(n)&&n>=syms[k].step&&Math.abs(n/syms[k].step-Math.round(n/syms[k].step))<1e-7;
+ const id=v=>Number.isSafeInteger(v)&&v>0&&v<Number.MAX_SAFE_INTEGER-1000;
+ const stop=v=>positive(v)?v:null, arr=v=>Array.isArray(v)?v:[];
+ if(!saved||!finite(saved.balance))return null;
+ const used=new Set();const unique=v=>{if(!id(v)||used.has(v))return false;used.add(v);return true;};
+ const positions=arr(saved.positions).filter(p=>p&&allowed(p.sym)&&direction(p.dir)&&lots(p.lots,p.sym)&&positive(p.open)&&unique(p.id)).map(p=>({id:p.id,sym:p.sym,dir:p.dir,lots:p.lots,open:p.open,sl:stop(p.sl),tp:stop(p.tp),trailing:positive(p.trailing)?p.trailing:0,swap:finite(p.swap)?p.swap:0,swapAt:positive(p.swapAt)?p.swapAt:null,t:positive(p.t)?p.t:Date.now()}));
+ const pending=arr(saved.pending).filter(p=>p&&allowed(p.sym)&&direction(p.dir)&&lots(p.lots,p.sym)&&positive(p.trig)&&typeof p.below==='boolean'&&unique(p.id)).map(p=>({id:p.id,sym:p.sym,dir:p.dir,lots:p.lots,trig:p.trig,below:p.below,kind:(p.dir===1?'Buy ':'Sell ')+(p.below===(p.dir===1)?'Limit':'Stop'),sl:stop(p.sl),tp:stop(p.tp),t:positive(p.t)?p.t:Date.now()}));
+ const history=arr(saved.history).filter(h=>h&&allowed(h.sym)&&direction(h.dir)&&lots(h.lots,h.sym)&&positive(h.open)&&positive(h.close)&&finite(h.pnl)).slice(0,200).map(h=>({sym:h.sym,dir:h.dir,lots:h.lots,open:h.open,close:h.close,pnl:h.pnl,fee:finite(h.fee)&&h.fee>=0?h.fee:0,swap:finite(h.swap)?h.swap:0,reason:['Manual','SL','TP','Stop Out'].includes(h.reason)?h.reason:null,t:positive(h.t)?h.t:Date.now()}));
+ const curve=arr(saved.curve).filter(finite).slice(-400);let nextId=id(saved.nextId)?saved.nextId:1;for(const x of used)nextId=Math.max(nextId,x+1);
+ return {balance:saved.balance,startBalance:finite(saved.startBalance)&&saved.startBalance>=100&&saved.startBalance<=1000000?saved.startBalance:start,leverage:[1,10,20,30,50,100].includes(saved.leverage)?saved.leverage:100,feePerLot:finite(saved.feePerLot)&&saved.feePerLot>=0&&saved.feePerLot<=10000?saved.feePerLot:0,realism:mode==='sim'&&saved.realism===true,swapLong:finite(saved.swapLong)&&Math.abs(saved.swapLong)<=10000?saved.swapLong:0,swapShort:finite(saved.swapShort)&&Math.abs(saved.swapShort)<=10000?saved.swapShort:0,positions,pending,history,curve:curve.length?curve:[saved.balance],nextId};
+}
 /* ---------- Boot ---------- */
 (async function(){
   initLive();
   for(const m of ['sim','real']){
     const saved=await store.get(ACCT_KEY[m]), a=accts[m];
-    if(saved&&Number.isFinite(saved.balance)){a.balance=saved.balance;a.startBalance=saved.startBalance||START_BAL;a.leverage=saved.leverage||100;a.feePerLot=Number.isFinite(saved.feePerLot)&&saved.feePerLot>=0?saved.feePerLot:0;a.realism=m==='sim'&&saved.realism===true;a.swapLong=Number.isFinite(saved.swapLong)?saved.swapLong:0;a.swapShort=Number.isFinite(saved.swapShort)?saved.swapShort:0;a.history=saved.history||[];a.curve=saved.curve&&saved.curve.length?saved.curve:[a.balance];a.nextId=saved.nextId||1;
- a.positions=Array.isArray(saved.positions)?saved.positions:[];a.pending=Array.isArray(saved.pending)?saved.pending:[];
- if(m==='sim'&&Number.isFinite(saved.simClock)){const delta=saved.simClock-simTime();for(const L of Object.values(liveSim)){L.cur.t+=delta;for(const bar of L.candles)bar.t+=delta;}}
- for(const [k,v] of Object.entries(saved.quotes||{})){if(m==='sim'&&liveSim[k]&&Number.isFinite(v.mid)&&v.mid>0){const L=liveSim[k],ratio=v.mid/L.mid;for(const bar of [...L.candles,L.cur])for(const field of ['o','h','l','c'])bar[field]*=ratio;L.mid=v.mid;}else if(m==='real'&&liveReal[k]&&validQuote(v)){Object.assign(liveReal[k],v,{last:0,ok:false});}}
+    const restored=restoreAccount(saved,m,SYMS,REAL_KEYS,START_BAL);
+    if(restored){Object.assign(a,restored);
+ if(m==='sim'&&Number.isFinite(saved.simClock)&&saved.simClock>0&&saved.simClock<8640000000000000){const delta=saved.simClock-simTime();for(const L of Object.values(liveSim)){L.cur.t+=delta;for(const bar of L.candles)bar.t+=delta;}}
+ for(const [k,v] of Object.entries(saved.quotes||{})){if(!v||typeof v!=='object')continue;if(m==='sim'&&KEYS.includes(k)&&Number.isFinite(v.mid)&&v.mid>0){const L=liveSim[k],ratio=v.mid/L.mid;for(const bar of [...L.candles,L.cur])for(const field of ['o','h','l','c'])bar[field]*=ratio;L.mid=v.mid;}else if(m==='real'&&REAL_KEYS.includes(k)&&validQuote(v)){Object.assign(liveReal[k],{bid:v.bid,ask:v.ask,mid:(v.bid+v.ask)/2,last:0,ok:false});}}
  }
   }
   // Анх үргэлж Симуляци горимоор нээгдэнэ
