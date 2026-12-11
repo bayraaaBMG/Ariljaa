@@ -355,6 +355,7 @@ body[data-mobile-view="trade"] .ledger,body[data-mobile-view="history"] .ledger{
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 .indicator-controls,.chartZoom{display:flex;flex-wrap:wrap;gap:5px}.indicator-controls{margin-bottom:6px}.indicator-controls .btn,.chartZoom .btn{font-size:.64rem;padding:6px 8px}.indicator-readout{color:var(--cream-dim);font-size:.68rem;min-height:14px;overflow-wrap:anywhere}#oscCanvas{width:100%;height:130px;margin-top:6px}#oscCanvas[hidden]{display:none}.reportActions{display:flex;gap:8px;flex-wrap:wrap;padding:10px 16px}.reportActions .btn{font-size:.72rem}
+.alert-panel{padding:10px 16px;border-bottom:1px solid var(--line)}.alert-panel summary{cursor:pointer;color:var(--cream);font-size:.82rem}.alert-form{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.alert-form input,.alert-form select{min-width:0;max-width:100%;background:var(--ink);color:var(--cream);border:1px solid var(--line);border-radius:6px;padding:8px}.alert-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.78rem;padding:7px 0;border-bottom:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -428,9 +429,9 @@ body[data-mobile-view="trade"] .ledger,body[data-mobile-view="history"] .ledger{
         <div class="tfbar" id="tfbar">
           <button data-tf="1" class="on">1m</button><button data-tf="5">5m</button><button data-tf="15">15m</button><button data-tf="60">1H</button><button data-tf="240">4H</button>
         </div>
-        <div class="chartZoom"><button type="button" class="btn" id="zoomOut" aria-label="График жижигрүүлэх">−</button><button type="button" class="btn" id="zoomReset">100%</button><button type="button" class="btn" id="zoomIn" aria-label="График томруулах">+</button></div><span class="tf-note" id="tfNote">Симуляцийн цаг: 1 минут ≈ 5 сек (1×)</span>
+        <div class="chartZoom"><button type="button" class="btn" id="historyBack" aria-label="Өмнөх лаа">← Түүх</button><button type="button" class="btn" id="historyForward" aria-label="Дараагийн лаа">→</button><button type="button" class="btn" id="historyLive">Одоо</button><button type="button" class="btn" id="zoomOut" aria-label="График жижигрүүлэх">−</button><button type="button" class="btn" id="zoomReset">100%</button><button type="button" class="btn" id="zoomIn" aria-label="График томруулах">+</button></div><span class="tf-note" id="tfNote">Симуляцийн цаг: 1 минут ≈ 5 сек (1×)</span>
       </div>
-      <div class="indicator-controls" id="indicatorControls" aria-label="Индикаторууд"><button type="button" class="btn" data-ind="ma" aria-pressed="false">MA 20</button><button type="button" class="btn" data-ind="ema" aria-pressed="false">EMA 20</button><button type="button" class="btn" data-ind="bb" aria-pressed="false">BB 20</button><button type="button" class="btn" data-ind="rsi" aria-pressed="false">RSI 14</button><button type="button" class="btn" data-ind="macd" aria-pressed="false">MACD</button></div><div class="indicator-readout" id="indicatorReadout"></div><div class="chart-body">
+      <div class="indicator-controls" id="indicatorControls" aria-label="Индикаторууд"><button type="button" class="btn" data-ind="ma" aria-pressed="false">MA 20</button><button type="button" class="btn" data-ind="ema" aria-pressed="false">EMA 20</button><button type="button" class="btn" data-ind="bb" aria-pressed="false">BB 20</button><button type="button" class="btn" data-ind="rsi" aria-pressed="false">RSI 14</button><button type="button" class="btn" data-ind="macd" aria-pressed="false">MACD</button></div><div class="indicator-readout" id="indicatorReadout"></div><p id="historyStatus" class="hint" role="status">Сүүлийн үнэ</p><div class="chart-body">
         <div class="tools" id="tools">
           <button data-tool="cursor" class="on" title="Курсор · зургийг сонгох (Del — устгах)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 3v7M12 14v7M3 12h7M14 12h7"/></svg></button>
           <div class="sep"></div>
@@ -509,14 +510,14 @@ body[data-mobile-view="trade"] .ledger,body[data-mobile-view="history"] .ledger{
       <button type="button" class="ltab" data-v="hist" aria-pressed="false">History · Түүх</button>
       <button type="button" class="ltab" data-v="stats" aria-pressed="false">Statistics · Үр дүн</button>
     </div>
-    <div class="reportActions"><button type="button" class="btn" id="exportHistory">CSV · Арилжааны тайлан</button><a class="btn" href="learning.html">Тэмдэглэл</a><span class="hint">Сүүлийн 200 хаалтын түүх</span></div><div class="tablewrap" id="tblBox">
+    <div class="alert-panel"><details id="alertDetails"><summary>Үнийн дохиолол · Price Alerts (<span id="alertCount">0</span>)</summary><p class="hint">Сонгосон хэрэгслийн mid үнэ хүрэхэд нэг удаа энэ хуудсанд мэдэгдэнэ. Хуудас хаалттай, өөр горимд эсвэл үнэ хуучирсан үед ажиллахгүй. Худалдах/авах дохио биш.</p><div class="alert-form"><select id="alertSide" aria-label="Дохиоллын нөхцөл"><option value="above">Үнэ хүрэх буюу дээш</option><option value="below">Үнэ хүрэх буюу доош</option></select><input id="alertPrice" type="number" min="0" step="any" placeholder="Зорилтот үнэ" aria-label="Дохиоллын үнэ"><button class="btn" id="addAlert" type="button">Дохиолол нэмэх</button></div><div id="alertList"></div></details></div><div class="reportActions"><button type="button" class="btn" id="exportHistory">CSV · Арилжааны тайлан</button><a class="btn" href="learning.html">Тэмдэглэл</a><span class="hint">Сүүлийн 200 хаалтын түүх</span></div><div class="tablewrap" id="tblBox">
       <table id="tbl"><thead></thead><tbody></tbody></table>
     </div>
     <div id="statsBox" style="display:none;padding:20px 18px"></div>
   </div>
 
   <div class="note">
-    Симуляц нь зохиомол үнэ; Binance горим нь spot USDT үнэ дээрх сургалтын CFD загвар. Аль аль нь виртуал; брокерын бодит гүйцэтгэл биш. Хуудас хаалттай болон өөр горимд байх үед захиалга, Trailing Stop ажиллахгүй; симуляцийн өмнөх лаа дахин үүсэж болно. Шимтгэл нь тохируулсан нээх+хаах нийт зардал/лот бөгөөд позицийн үнэлгээнд орж, хаахад суутгана. Зардлын загвар ON үед зөвхөн симуляцид хувьсах spread, таагүй slippage, санамсаргүй gap, UTC өдөр солигдох тутам тогтмол swap тооцно. Энэ нь брокерын бодит ханш, rollover цаг, амралтын өдөр эсвэл гурвалсан swap биш.<br>
+    Симуляц нь зохиомол үнэ; Binance горим нь spot USDT үнэ дээрх сургалтын CFD загвар. Аль аль нь виртуал; брокерын бодит гүйцэтгэл биш. Хуудас хаалттай болон өөр горимд байх үед захиалга, Trailing Stop, үнийн дохиолол ажиллахгүй; симуляцийн өмнөх лаа дахин үүсэх тул хадгалсан зургууд өмнөх зохиомол лаатай яг таарахгүй байж болно. Түүхийн цонх нь ачаалагдсан лаагаар хязгаарлагдана. Шимтгэл нь тохируулсан нээх+хаах нийт зардал/лот бөгөөд позицийн үнэлгээнд орж, хаахад суутгана. Зардлын загвар ON үед зөвхөн симуляцид хувьсах spread, таагүй slippage, санамсаргүй gap, UTC өдөр солигдох тутам тогтмол swap тооцно. Энэ нь брокерын бодит ханш, rollover цаг, амралтын өдөр эсвэл гурвалсан swap биш.<br>
     <b>Энд хийсэн зүйл бодит мөнгөнд шилждэггүй.</b> Гэхдээ сахилга баг, stop-loss-ийн зуршил энд л төлөвшинө.
   </div>
 </div>
@@ -767,6 +768,7 @@ function fmt(n,d=2){ if(n==null||!Number.isFinite(Number(n)))return '—'; retur
 function money(n){ if(!Number.isFinite(n))return '—'; return (n<0?'-$':'$')+fmt(Math.abs(n),2); }
 
 function render(){
+  checkPriceAlerts();renderPriceAlerts();
   // account
   const eq=equity(), um=usedMargin(), fl=floating();
   const ready=freshQuote(sel)&&accountFresh();
@@ -785,7 +787,7 @@ function render(){
   if(st.dataset.mode!==mode){
     st.dataset.mode=mode;
     st.innerHTML=keys.map(k=>`<button type="button" class="symtab" data-k="${k}" aria-pressed="false"><span class="s">${symbolName(k)}</span><span class="p watchbid" id="tabbid_${k}">—</span><span class="p watchask" id="tabask_${k}">—</span></button>`).join('');
-    [...st.children].forEach(el=>el.onclick=()=>{ sel=el.dataset.k; draft=null; selId=null; resetTicket(); if(isMobile())setMobileView('chart');else render(); onRealView(); });
+    [...st.children].forEach(el=>el.onclick=()=>{ sel=el.dataset.k; historyAnchor=null; draft=null; selId=null; resetTicket(); if(isMobile())setMobileView('chart');else render(); onRealView(); });
   }
   keys.forEach(k=>{const q=quote(k),ok=freshQuote(k);for(const [side,val] of [['bid',q.bid],['ask',q.ask]]){const el=$('tab'+side+'_'+k);el.textContent=ok?fmt(val,SYMS[k].dec):'—';el.classList.toggle('stale-quote',!ok);}});
   [...st.children].forEach(el=>{const active=el.dataset.k===sel;el.classList.toggle('on',active);el.setAttribute('aria-pressed',String(active));});
@@ -860,6 +862,32 @@ function boll(v,p=20){const mid=sma(v,p);return {mid,upper:mid.map((m,i)=>m===nu
 function macd(v){const a=ema(v,12),b=ema(v,26),line=a.map((x,i)=>x===null||b[i]===null?null:x-b[i]),signal=ema(line,9);return {line,signal,hist:line.map((x,i)=>x===null||signal[i]===null?null:x-signal[i])};}
 function csvHistory(H,symbol,mode){const rows=[['mode','symbol','side','lots','entry','exit','net_pnl','commission','swap','reason','closed_utc']];for(const h of H){rows.push([mode,symbol(h.sym),h.dir===1?'Buy':'Sell',h.lots,h.open,h.close,h.pnl,h.fee||0,h.swap||0,['Manual','SL','TP','Stop Out'].includes(h.reason)?h.reason:'',new Date(h.t).toISOString()]);}return '\uFEFF'+rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\r\n');}
 let chartZoom=1,indicatorKey='',indicatorCache=null;
+function chartWindow(rows,n,anchor){
+ const end=anchor==null?rows.length:rows.findIndex(r=>r.t>anchor);
+ const e=end===-1?rows.length:Math.max(Math.min(n,rows.length),end);
+ return {all:rows.slice(Math.max(0,e-n-100),e),groups:rows.slice(Math.max(0,e-n),e),earlier:e>n,later:e<rows.length};
+}
+function sanitizeDrawings(raw,syms){
+ const out={sim:{},real:{}};let seq=0;
+ const pt=p=>p&&Number.isFinite(p.t)&&p.t>0&&Number.isFinite(p.p)&&p.p>0?{t:p.t,p:p}:null;
+ for(const m of ['sim','real'])for(const k of syms){
+  const list=Array.isArray(raw?.[m]?.[k])?raw[m][k]:[];
+  out[m][k]=list.slice(-100).flatMap(d=>{
+   if(!d||!['hline','trend','rect','fib','text'].includes(d.type))return [];
+   if(d.type==='hline')return Number.isFinite(d.p)&&d.p>0?[{id:++seq,type:d.type,p:d.p}]:[];
+   const a=pt(d.a),b=pt(d.b);if(!a)return [];
+   if(d.type==='text')return typeof d.txt==='string'&&d.txt.trim()?[{id:++seq,type:d.type,a,txt:d.txt.trim().slice(0,80)}]:[];
+   return b?[{id:++seq,type:d.type,a,b}]:[];
+  });
+ }
+ return {out,seq};
+}
+function alertReached(a,mid){return Number.isFinite(mid)&&mid>0&&(a.side==='above'?mid>=a.price:a.side==='below'&&mid<=a.price);}
+function sanitizeAlerts(raw,syms,realKeys){
+ const list=Array.isArray(raw)?raw:[];
+ return list.filter(a=>a&&['sim','real'].includes(a.mode)&&(a.mode==='sim'?syms:realKeys).includes(a.sym)&&['above','below'].includes(a.side)&&Number.isFinite(a.price)&&a.price>0).slice(-100).map((a,i)=>({id:i+1,mode:a.mode,sym:a.sym,side:a.side,price:a.price,hit:a.hit===true,hitAt:Number.isFinite(a.hitAt)?a.hitAt:null}));
+}
+let historyAnchor=null,lastWindow=null,priceAlerts=[],alertSeq=0,alertSignature='';
 const enabledIndicators=new Set();
 function indicatorData(groups){
  const key=mode+'|'+sel+'|'+tf+'|'+groups.length+'|'+groups[0]?.t+'|'+groups.at(-1)?.t+'|'+groups.at(-1)?.c;
@@ -876,7 +904,8 @@ function drawChart(){
   const padR=72, padT=8, axisH=22, plotW=w-padR;
   const mainH=h-padT-axisH, plotH=mainH*0.78, volTop=padT+mainH*0.8, volH=mainH*0.2, bottom=padT+mainH;
   const RIGHT=4,n=Math.max(15,Math.min(180,Math.round(plotW/10/chartZoom)));
-  const all=groupsFor(sel,tf,n+100),groups=all.slice(-n),ms=tf*MIN,off=n-groups.length;
+  const history=groupsFor(sel,tf,600),view=chartWindow(history,n,historyAnchor),all=view.all,groups=view.groups,ms=tf*MIN,off=n-groups.length;
+  lastWindow={history,groups,n,earlier:view.earlier,later:view.later};$('historyBack').disabled=!view.earlier;$('historyForward').disabled=historyAnchor===null;$('historyLive').disabled=historyAnchor===null;$('historyStatus').textContent=historyAnchor===null?'Сүүлийн лаа · захиалга одоогийн үнээр':'Өнгөрсөн график · захиалга одоогийн үнээр биелнэ. '+(groups.length?new Date(groups[groups.length-1].t).toLocaleString('mn-MN'):'');
   const indicators=enabledIndicators.size?indicatorData(all):null,offset=all.length-groups.length;
   $('indicatorReadout').textContent='';$('oscCanvas').hidden=true;
   if(!groups.length){
@@ -893,8 +922,8 @@ function drawChart(){
   groups.forEach(c=>{hi=Math.max(hi,c.h);lo=Math.min(lo,c.l);});
   if(indicators){const overlays=[];if(enabledIndicators.has('ma'))overlays.push(indicators.ma);if(enabledIndicators.has('ema'))overlays.push(indicators.ema);if(enabledIndicators.has('bb'))overlays.push(indicators.bb.upper,indicators.bb.lower,indicators.bb.mid);for(const line of overlays)for(const v of line.slice(offset)){if(Number.isFinite(v)){hi=Math.max(hi,v);lo=Math.min(lo,v);}}}
   // багтаах: позицийн SL/TP/open мөн харагдана
-  state.positions.filter(p=>p.sym===sel).forEach(p=>{ hi=Math.max(hi,p.open,p.tp||p.open,p.sl||p.open); lo=Math.min(lo,p.open,p.tp||p.open,p.sl||p.open); });
-  state.pending.filter(p=>p.sym===sel).forEach(p=>{ hi=Math.max(hi,p.trig); lo=Math.min(lo,p.trig); });
+  if(historyAnchor===null)state.positions.filter(p=>p.sym===sel).forEach(p=>{ hi=Math.max(hi,p.open,p.tp||p.open,p.sl||p.open); lo=Math.min(lo,p.open,p.tp||p.open,p.sl||p.open); });
+  if(historyAnchor===null)state.pending.filter(p=>p.sym===sel).forEach(p=>{ hi=Math.max(hi,p.trig); lo=Math.min(lo,p.trig); });
   // дээд талд legend-д зай үлдээнэ (нарийн дэлгэцэд legend-ийн эзлэх хэсэг харьцангуй том)
   const rng=(hi-lo)||hi*0.001; hi+=rng*(w<520?0.3:0.16); lo-=rng*0.06;
   const X=t=>((t-t0)/ms)*cw+cw/2, Y=v=>padT+plotH-((v-lo)/(hi-lo))*plotH;
@@ -954,6 +983,7 @@ function drawChart(){
   drawDrawings(s);
 
   // одоогийн үнийн шугам
+  if(historyAnchor===null&&Number.isFinite(L.mid)){
   const cyp=Y(L.mid);
   ctx.strokeStyle='rgba(224,165,38,.55)'; ctx.setLineDash([4,4]);
   ctx.beginPath(); ctx.moveTo(0,cyp); ctx.lineTo(plotW,cyp); ctx.stroke(); ctx.setLineDash([]);
@@ -971,6 +1001,7 @@ function drawChart(){
     line(p.trig, '#b8ad99', (p.dir>0?'⤴ авах':'⤵ зарах')+' '+p.lots, Y, plotW, padR, true);
   });
 
+  }
   // crosshair — лааны төв рүү наалдана
   let hIdx=groups.length-1;
   if(hover&&hover.x<plotW&&hover.y<bottom){
@@ -1006,6 +1037,14 @@ function drawOscillators(data,offset,n,off){
  const hh=r&&m?h/2:h;if(r)pane([[data.rsi,'#a78bfa',false]],0,hh,0,100,[30,70],'RSI 14');
  if(m){const arrays=[data.macd.line,data.macd.signal,data.macd.hist],max=Math.max(1e-9,...arrays.flatMap(a=>a.slice(offset).filter(Number.isFinite).map(Math.abs)));pane([[data.macd.hist,'#43c47a',true],[data.macd.line,'#4c8dff',false],[data.macd.signal,'#f3c969',false]],r?hh:0,hh,-max*1.1,max*1.1,[0],'MACD 12/26/9');}
 }
+function moveHistory(dir){
+ if(!lastWindow?.groups.length)return;const {history,groups,n}=lastWindow;
+ const end=history.findIndex(r=>r.t===groups[groups.length-1].t);
+ if(end<0)return;
+ const target=Math.max(Math.min(n-1,history.length-1),Math.min(history.length-1,end+dir*Math.max(1,Math.floor(n/2))));
+ historyAnchor=target===history.length-1?null:history[target].t;hover=null;draft=null;drawChart();
+}
+$('historyBack').onclick=()=>moveHistory(-1);$('historyForward').onclick=()=>moveHistory(1);$('historyLive').onclick=()=>{historyAnchor=null;hover=null;drawChart();};
 function changeZoom(factor){chartZoom=Math.min(3,Math.max(.5,chartZoom*factor));$('zoomReset').textContent=Math.round(chartZoom*100)+'%';drawChart();}
 $('zoomIn').onclick=()=>changeZoom(1.25);$('zoomOut').onclick=()=>changeZoom(.8);$('zoomReset').onclick=()=>{chartZoom=1;changeZoom(1);};
 $('indicatorControls').addEventListener('click',e=>{const b=e.target.closest('[data-ind]');if(!b)return;const k=b.dataset.ind;if(enabledIndicators.has(k))enabledIndicators.delete(k);else enabledIndicators.add(k);b.classList.toggle('on',enabledIndicators.has(k));b.setAttribute('aria-pressed',String(enabledIndicators.has(k)));drawChart();});
@@ -1093,9 +1132,10 @@ function setTool(t){
   hint.classList.toggle('show',t!=='cursor');
   drawChart();
 }
+function saveDrawings(){store.set('ariljaaDrawingsV1',drawSets);if(mode==='sim')persist();}
 function addDrawing(d){
   const {sx,sy,...clean}=d;
-  drawings[sel].push({...clean,id:++drawSeq});
+  drawings[sel].push({...clean,id:++drawSeq});if(drawings[sel].length>100)drawings[sel].shift();saveDrawings();
   draft=null; selId=null; setTool('cursor');
 }
 function ptr(e){ const r=cv.getBoundingClientRect(); return {x:e.clientX-r.left, y:e.clientY-r.top}; }
@@ -1126,7 +1166,7 @@ cv.addEventListener('pointerdown',e=>{
   else { draft.b=pt; addDrawing(draft); }
 });
 cv.addEventListener('pointerup',e=>{
-  if(!draft) return;
+  if(!draft||!G) return;
   const p=ptr(e);
   if(Math.hypot(p.x-draft.sx,p.y-draft.sy)>6){ draft.b={t:G.T(p.x),p:G.P(p.y)}; addDrawing(draft); }
 });
@@ -1137,12 +1177,12 @@ $('tools').addEventListener('click',e=>{
     const cnt=drawings[sel].length;
     if(!cnt){ toast('Арилгах зураг алга.'); return; }
     if(!confirm(`${SYMS[sel].name} дээрх бүх зургийг (${cnt}) арилгах уу?`)) return;
-    drawings[sel]=[]; selId=null; setTool('cursor'); toast('Зургууд арилгагдлаа.'); return;
+    drawings[sel]=[]; saveDrawings();selId=null; setTool('cursor'); toast('Зургууд арилгагдлаа.'); return;
   }
   setTool(b.dataset.tool===tool?'cursor':b.dataset.tool);
 });
 [...$('tfbar').children].forEach(b=>b.onclick=()=>{
-  tf=+b.dataset.tf; draft=null;
+  tf=+b.dataset.tf; historyAnchor=null; draft=null;
   [...$('tfbar').children].forEach(x=>x.classList.toggle('on',x===b));
   drawChart(); onRealView();
 });
@@ -1153,7 +1193,11 @@ function line(val,col,label,y,plotW,padR,dash){
 }
 
 $('exportHistory').onclick=()=>{if(!state.history.length)return;const blob=new Blob([csvHistory(state.history,symbolName,mode)],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ariljaa-'+mode+'-history.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
-/* ---------- Tables ---------- */
+function saveAlerts(){store.set('ariljaaAlertsV1',priceAlerts);}
+function checkPriceAlerts(){let changed=false;for(const a of priceAlerts){if(a.hit||a.mode!==mode||!freshQuote(a.sym))continue;if(alertReached(a,live[a.sym].mid)){a.hit=true;a.hitAt=Date.now();changed=true;toast('Үнийн дохиолол: '+symbolName(a.sym)+' · '+fmt(a.price,SYMS[a.sym].dec),'good',5000);}}if(changed)saveAlerts();}
+function renderPriceAlerts(){const active=priceAlerts.filter(a=>a.mode===mode),signature=JSON.stringify(active);$('alertCount').textContent=active.filter(a=>!a.hit).length;if(signature===alertSignature)return;alertSignature=signature;const root=$('alertList');root.replaceChildren();for(const a of active){const row=document.createElement('div');row.className='alert-row';const text=document.createElement('span');text.textContent=symbolName(a.sym)+' '+(a.side==='above'?'≥':'≤')+' '+fmt(a.price,SYMS[a.sym].dec)+' · '+(a.hit?'Хүрсэн':'Хүлээж буй');const del=document.createElement('button');del.type='button';del.className='btn';del.textContent='Устгах';del.onclick=()=>{priceAlerts=priceAlerts.filter(x=>x.id!==a.id);saveAlerts();renderPriceAlerts();};row.append(text,del);root.append(row);}if(!active.length)root.textContent='Дохиолол байхгүй.';}
+$('addAlert').onclick=()=>{const p=Number($('alertPrice').value),side=$('alertSide').value;if(!Number.isFinite(p)||p<=0||!['above','below'].includes(side)||priceAlerts.length>=100){toast('Үнэ буруу эсвэл 100 дохиоллын хязгаарт хүрсэн.','bad');return;}priceAlerts.push({id:++alertSeq,mode,sym:sel,side,price:p,hit:false,hitAt:null});$('alertPrice').value='';saveAlerts();checkPriceAlerts();renderPriceAlerts();};
+ /* ---------- Tables ---------- */
 let ledgerView='open';
 function renderTable(){
   if(isMobile()&&!['trade','history'].includes(document.body.dataset.mobileView))return;
@@ -1379,7 +1423,7 @@ function updateModeUI(){
 async function setMode(m){
   if(m===mode) return;
   selBy[mode]=sel;
-  mode=m; state=accts[m]; drawings=drawSets[m]; sel=selBy[m];
+  mode=m; state=accts[m]; drawings=drawSets[m]; sel=selBy[m];historyAnchor=null;
   live=m==='real'?liveReal:liveSim;
   draft=null; selId=null; hover=null;
   updateModeUI(); setTool('cursor');
@@ -1461,7 +1505,7 @@ document.addEventListener('keydown',e=>{
   if(['INPUT','TEXTAREA','SELECT','BUTTON'].includes(e.target.tagName)||e.target.isContentEditable) return;
   if(e.key==='Escape'){ selId=null; setTool('cursor'); return; }
   if((e.key==='Delete'||e.key==='Backspace')&&selId){
-    e.preventDefault(); drawings[sel]=drawings[sel].filter(d=>d.id!==selId); selId=null; drawChart(); toast('Зураг устгагдлаа.'); return;
+    e.preventDefault(); drawings[sel]=drawings[sel].filter(d=>d.id!==selId); saveDrawings();selId=null; drawChart(); toast('Зураг устгагдлаа.'); return;
   }
   if(e.key==='b'||e.key==='B'){ openTrade(1); }
   else if(e.key==='s'||e.key==='S'){ openTrade(-1); }
@@ -1527,9 +1571,10 @@ function restoreAccount(saved,mode,syms,realKeys,start){
  for(const [k,v] of Object.entries(saved.quotes||{})){if(!v||typeof v!=='object')continue;if(m==='sim'&&KEYS.includes(k)&&Number.isFinite(v.mid)&&v.mid>0){const L=liveSim[k],ratio=v.mid/L.mid;for(const bar of [...L.candles,L.cur])for(const field of ['o','h','l','c'])bar[field]*=ratio;L.mid=v.mid;}else if(m==='real'&&REAL_KEYS.includes(k)&&validQuote(v)){Object.assign(liveReal[k],{bid:v.bid,ask:v.ask,mid:(v.bid+v.ask)/2,last:0,ok:false});}}
  }
   }
+  const drawingData=sanitizeDrawings(await store.get('ariljaaDrawingsV1'),KEYS);Object.assign(drawSets.sim,drawingData.out.sim);Object.assign(drawSets.real,drawingData.out.real);drawSeq=drawingData.seq;priceAlerts=sanitizeAlerts(await store.get('ariljaaAlertsV1'),KEYS,REAL_KEYS);alertSeq=priceAlerts.length;
   // Анх үргэлж Симуляци горимоор нээгдэнэ
   resetTicket(); render(); startLoop();
-  setInterval(()=>{if(mode==='real'){if(modeKeys().some(k=>!freshQuote(k)))startPoll();render();}if(state.positions.length||state.pending.length)persist();},5000);
+  setInterval(()=>{if(mode==='real'){if(modeKeys().some(k=>!freshQuote(k)))startPoll();render();}if(state.positions.length||state.pending.length||(mode==='sim'&&Object.values(drawSets.sim).some(a=>a.length)))persist();},5000);
   const seen=await store.get('demoSeen');
   if(!seen) $('onboard').classList.add('show');
 })();
