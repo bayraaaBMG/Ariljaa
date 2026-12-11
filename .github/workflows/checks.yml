@@ -8,17 +8,31 @@ permissions:
 jobs:
   checks:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - name: Unit and static tests
-        run: for f in tests/*.cjs; do if [ "$f" != "tests/browser.cjs" ]; then node "$f" || exit 1; fi; done
+        run: for f in tests/*.cjs; do if [ "$f" != "tests/browser.cjs" ] && [ "$f" != "tests/responsive.cjs" ] && [ "$f" != "tests/production.cjs" ]; then node "$f" || exit 1; fi; done
       - name: Install browser test dependency
         run: npm install --no-save --no-package-lock playwright@1.58.2
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Browser smoke
         run: node tests/browser.cjs
+      - name: Responsive checks
+        run: node tests/responsive.cjs
+  production:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Production routes and security headers
+        run: node tests/production.cjs

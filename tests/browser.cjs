@@ -28,6 +28,15 @@ await page.setViewportSize({width:390,height:844});await page.locator('[data-vie
 await page.locator('#symtabs button').first().click();assert.equal(await page.locator('#chartPanel').isVisible(),true);
 await page.locator('[data-view="order"]').click();assert.equal(await page.locator('#orderPanel').isVisible(),true);
 await page.locator('[data-view="trade"]').click();assert.equal(await page.locator('#ledgerPanel').isVisible(),true);
+await page.setViewportSize({width:1440,height:900});await page.goto(base+'/demo-terminal.html');await page.locator('#symtabs button').first().waitFor();
+await page.locator('#zoomIn').click();assert.equal(await page.locator('#zoomReset').innerText(),'125%');
+await page.locator('[data-ind="ma"]').click();assert.equal(await page.locator('[data-ind="ma"]').getAttribute('aria-pressed'),'true');await page.waitForFunction(()=>document.querySelector('#indicatorReadout').textContent.includes('MA20'));
+await page.locator('[data-ind="rsi"]').click();await page.locator('#oscCanvas').waitFor();await page.locator('#zoomReset').click();assert.equal(await page.locator('#zoomReset').innerText(),'100%');
+await page.locator('#alertDetails summary').click();await page.locator('#alertPrice').fill('0.001');await page.locator('#addAlert').click();assert.ok((await page.locator('#alertList').innerText()).includes('Хүрсэн'));await page.locator('#alertList button').first().click();
+await page.goto(base+'/exam.html');await page.locator('#length').selectOption('10');await page.locator('#begin').click();for(let i=0;i<10;i++){await page.locator('#options button[data-index="0"]').click();await page.locator('#next').click();}assert.ok((await page.locator('#resultScore').innerText()).includes('10/10'));await page.reload();assert.ok((await page.locator('#attempts').innerText()).includes('10/10'));
+await page.goto(base+'/practical.html');const answers=[25,.4,500,580,18,-20,.2,10,6,1.5];for(let i=0;i<answers.length;i++)await page.locator('#cases input').nth(i).fill(String(answers[i]));await page.locator('#grade').click();assert.ok((await page.locator('#score').innerText()).includes('10/10'));
+await page.goto(base+'/backtest.html');await page.locator('#sample').click();await page.locator('#run').click();await page.locator('#results').waitFor();assert.ok((await page.locator('#metrics').innerText()).includes('ЗОХИОМОЛ'));
+await page.setViewportSize({width:390,height:844});
 await page.goto(base+'/learning.html');await page.locator('#lessons article').first().locator('button').nth(1).click();assert.ok((await page.locator('#progress').innerText()).includes('1/12'));await page.reload();assert.ok((await page.locator('#progress').innerText()).includes('1/12'));
 await page.locator('#journal').fill('Test journal');await page.locator('#save').click();await page.reload();assert.equal(await page.locator('#journal').inputValue(),'Test journal');
 await page.goto(base+'/replay.html');const csv='timestamp,open,high,low,close\n'+Array.from({length:40},(_,i)=>[1700000000000+i*60000,100,101,99,100].join(',')).join('\n');
