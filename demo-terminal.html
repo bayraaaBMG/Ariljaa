@@ -290,6 +290,70 @@
     .drawhint{font-size:.56rem;padding:5px 8px;bottom:26px}
     .tf-note{display:none}
   }
+/* MT-style workspace: separate watch, chart, order and toolbox */
+.wrap{max-width:1680px;padding-inline:20px}
+.main{grid-template-columns:minmax(170px,210px) minmax(0,1fr) minmax(280px,320px);align-items:start;gap:12px}
+.watch{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.paneltitle{font-family:'Manrope',sans-serif;font-size:.92rem;font-weight:800;margin-bottom:10px}
+.paneltitle small{display:block;font-size:.72rem;font-weight:500;color:var(--cream-dim);margin-top:3px}
+.watch-head{display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:.65rem;color:var(--cream-dim);text-align:right;margin:10px 0 4px}
+.watch-head .watch-label{display:none}.watch .symtabs{display:grid;gap:5px;overflow:visible;padding:0}
+.watch .symtab{min-width:0;width:100%;text-align:left;padding:10px 8px;color:var(--cream);display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--ink-2)}
+.watch .symtab .s{grid-column:1/-1;font-size:.78rem}
+.watch .symtab .p{text-align:right;font-size:.72rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+.watch .symtab .watchbid{color:var(--red)}
+.watch .symtab .watchask{color:var(--green)}
+.watch .symtab .stale-quote{color:var(--muted)}
+.chartwrap,.ticket,.ledger{min-width:0}
+.chartwrap{min-height:540px}
+.chart-body{min-height:430px}
+.acct{grid-template-columns:repeat(6,minmax(0,1fr))}
+.acct .cell{min-width:0;padding:12px}
+.acct .val{font-size:clamp(.8rem,1.35vw,1.12rem);overflow-wrap:anywhere}
+.acct .lab{color:var(--cream-dim)}
+.ticket select{background:var(--ink);color:var(--cream);border:1px solid var(--line);padding:8px;border-radius:6px}
+.ticket .volrow input{min-width:0}
+.ticket .stepbtn{flex-shrink:0}
+.tbtn:disabled,.btn:disabled{opacity:.45;cursor:not-allowed}
+.ltab{background:none;border:none;border-bottom:2px solid transparent;text-align:left;white-space:nowrap}
+.ltabs{overflow-x:auto}
+.mobile-nav{display:none}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--amber-soft);outline-offset:2px}
+.ticket .instrument{margin-bottom:10px;color:var(--amber-soft);font-size:.85rem;font-weight:700}
+.toolbox-title{padding:12px 16px 0;color:var(--cream-dim);font-size:.8rem}
+#toast{z-index:100}
+@media(min-width:901px) and (max-width:1190px){.main{grid-template-columns:170px minmax(0,1fr) 270px}.ticket{padding:12px}.chartwrap{padding:9px}.chart-head .quote{gap:9px}.watch .symtab .p{font-size:.66rem}.acct .cell{padding:8px}}
+@media(max-width:900px){
+.wrap{padding:0 10px 88px}
+.main{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.watch,.chartwrap,.ticket{width:100%}
+.watch .symtab{grid-template-columns:minmax(90px,1fr) 1fr 1fr;align-items:center;min-height:46px}
+.watch .symtab .s{grid-column:auto}
+.watch-head{grid-template-columns:1fr 1fr 1fr}.watch-head .watch-label{display:block;text-align:left}
+.acct{grid-template-columns:repeat(3,minmax(0,1fr));margin:10px 0}
+.acct .cell:last-child{grid-column:auto}
+.acct .val{font-size:.86rem}
+.acct .lab{font-size:.56rem;letter-spacing:0;line-height:1.4;min-height:2.8em}
+.chartwrap{min-height:340px;padding:10px}
+.chart-body{min-height:clamp(280px,44vh,420px)}
+.mobile-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;bottom:0;left:0;right:0;z-index:90;background:var(--panel);border-top:1px solid var(--line);padding:5px 4px calc(5px + env(safe-area-inset-bottom,0px));gap:2px}
+.mobile-nav button{border:0;background:transparent;color:var(--cream-dim);font-size:.7rem;line-height:1.3;min-height:48px;padding:4px 1px;cursor:pointer}
+.mobile-nav button.on{color:var(--amber-soft);background:var(--panel-2);border-radius:8px}
+.mobile-nav small{display:block;font-size:.58rem}
+body[data-mobile-view="quotes"] .chartwrap,body[data-mobile-view="quotes"] .ticket,body[data-mobile-view="quotes"] .ledger,
+body[data-mobile-view="chart"] .watch,body[data-mobile-view="chart"] .ticket,body[data-mobile-view="chart"] .ledger,
+body[data-mobile-view="order"] .watch,body[data-mobile-view="order"] .chartwrap,body[data-mobile-view="order"] .ledger,
+body[data-mobile-view="trade"] .main,body[data-mobile-view="history"] .main{display:none}
+body[data-mobile-view="trade"] .ledger,body[data-mobile-view="history"] .ledger{display:block}
+.controls{gap:5px}.controls .btn{font-size:.65rem;padding:8px;min-height:36px}
+.topbar{gap:10px;padding:12px 0}.brand .k{font-size:.52rem;letter-spacing:.08em}
+.kb-hint{display:none}
+.simbar{font-size:.74rem;padding:8px;gap:6px}
+#toast{bottom:76px}
+.ticket .fld input{font-size:16px}
+.ltab{padding:12px;font-size:.72rem}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
@@ -342,15 +406,14 @@
   <div class="acct">
     <div class="cell"><div class="lab">Үлдэгдэл (Balance)</div><div class="val" id="aBalance">$10,000.00</div></div>
     <div class="cell"><div class="lab">Хөрөнгө (Equity)</div><div class="val" id="aEquity">$10,000.00</div></div>
-    <div class="cell"><div class="lab">Чөлөөт маржин</div><div class="val" id="aFree">$10,000.00</div></div>
+    <div class="cell"><div class="lab">Ашигласан маржин (Margin)</div><div class="val" id="aMargin">$0.00</div></div><div class="cell"><div class="lab">Чөлөөт маржин (Free Margin)</div><div class="val" id="aFree">$10,000.00</div></div>
     <div class="cell"><div class="lab">Маржин түвшин</div><div class="val" id="aLevel">—</div></div>
     <div class="cell"><div class="lab">Хөвөгч ашиг/алдагдал</div><div class="val" id="aFloat">$0.00</div></div>
   </div>
 
-  <div class="symtabs" id="symtabs"></div>
-
   <div class="main">
-    <div class="chartwrap">
+    <aside class="watch" aria-label="Market Watch"><div class="paneltitle">Market Watch<small>Хэрэгсэл · үнэ</small></div><div class="watch-head"><span class="watch-label">Symbol</span><span>Bid</span><span>Ask</span></div><div class="symtabs" id="symtabs"></div><p class="hint">Хэрэгслээ сонгоод графикаа харна. Бодит үнийн горимд хуучирсан үнэ бүдгэрнэ.</p></aside>
+    <div class="chartwrap" id="chartPanel">
       <div class="chart-head">
         <div class="sym" id="chSym">—</div>
         <div class="quote">
@@ -379,15 +442,15 @@
           <button id="clearDraw" class="trash" title="Бүх зургийг арилгах"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
         </div>
         <div class="plot">
-          <canvas id="chart"></canvas>
+          <canvas id="chart" aria-label="Үнийн лааны график"></canvas>
           <div class="legend" id="legend"></div>
           <div class="drawhint" id="drawHint"></div>
         </div>
       </div>
     </div>
 
-    <div class="ticket">
-      <h3>Захиалга өгөх</h3>
+    <div class="ticket" id="orderPanel">
+      <h3>New Order · Захиалга</h3><div class="instrument" id="orderSymbol">—</div>
       <div class="notional" id="notional">—</div>
 
       <div class="otype" id="otype">
@@ -395,28 +458,28 @@
         <button data-o="pending">Хүлээгдэх</button>
       </div>
       <div class="fld" id="trigFld" style="display:none">
-        <label for="pendingKindSelect">Захиалгын төрөл</label><select id="pendingKindSelect" style="width:100%;margin-bottom:8px"><option value="auto">Автоматаар тодорхойлох</option><option>Buy Limit</option><option>Buy Stop</option><option>Sell Limit</option><option>Sell Stop</option></select><label>Идэвхжих үнэ (trigger)</label>
+        <label for="pendingKindSelect">Захиалгын төрөл</label><select id="pendingKindSelect" style="width:100%;margin-bottom:8px"><option value="auto">Автоматаар тодорхойлох</option><option>Buy Limit</option><option>Buy Stop</option><option>Sell Limit</option><option>Sell Stop</option></select><label for="trig">Идэвхжих үнэ (trigger)</label>
         <input id="trig" type="number" placeholder="ямар үнэд биелэх вэ">
       </div>
 
       <div class="fld">
-        <label>Эзлэхүүн (лот)</label>
+        <label for="vol">Volume · Эзлэхүүн (лот)</label>
         <div class="volrow">
-          <button class="stepbtn" id="volMinus">−</button>
+          <button class="stepbtn" id="volMinus" aria-label="Лот багасгах">−</button>
           <input id="vol" type="number" step="0.01" min="0.01" value="0.10">
-          <button class="stepbtn" id="volPlus">+</button>
+          <button class="stepbtn" id="volPlus" aria-label="Лот нэмэх">+</button>
         </div>
       </div>
 
       <div class="sltp">
-        <div class="fld"><label>Stop Loss</label><input id="sl" type="number" placeholder="заавал биш"></div>
-        <div class="fld"><label>Take Profit</label><input id="tp" type="number" placeholder="заавал биш"></div>
+        <div class="fld"><label for="sl">Stop Loss</label><input id="sl" type="number" placeholder="заавал биш"></div>
+        <div class="fld"><label for="tp">Take Profit</label><input id="tp" type="number" placeholder="заавал биш"></div>
       </div>
 
       <div class="risksize">
         <div class="rs-row">
           <span>SL дээр үндэслэн эрсдэл</span><select id="riskSide" aria-label="Эрсдэлийн чиглэл"><option value="1">Buy</option><option value="-1">Sell</option></select>
-          <input id="riskpct" type="number" step="0.5" value="2"><span>%</span>
+          <input id="riskpct" aria-label="Эрсдэлийн хувь" type="number" step="0.5" value="2"><span>%</span>
           <button class="btn" id="sizeBtn">Лот тооц</button>
         </div>
         <div class="rs-out" id="rsOut">SL үнэ оруулаад дарвал, дансныхаа X%-ийг л эрсдэх лотыг тооцоод өгнө.</div>
@@ -438,11 +501,11 @@
     </div>
   </div>
 
-  <div class="ledger">
-    <div class="ltabs">
-      <div class="ltab on" data-v="open">Нээлттэй позиц (<span id="openCount">0</span>)</div>
-      <div class="ltab" data-v="hist">Түүх</div>
-      <div class="ltab" data-v="stats">Статистик · Тэмдэглэл</div>
+  <div class="ledger" id="ledgerPanel">
+    <div class="toolbox-title">Toolbox · Дансны ажиллагаа</div><div class="ltabs" aria-label="Арилжааны мэдээлэл">
+      <button type="button" class="ltab on" data-v="open" aria-pressed="true">Trade · Позиц (<span id="openCount">0</span>)</button>
+      <button type="button" class="ltab" data-v="hist" aria-pressed="false">History · Түүх</button>
+      <button type="button" class="ltab" data-v="stats" aria-pressed="false">Statistics · Үр дүн</button>
     </div>
     <div class="tablewrap" id="tblBox">
       <table id="tbl"><thead></thead><tbody></tbody></table>
@@ -456,7 +519,7 @@
   </div>
 </div>
 
-<div id="toast"></div>
+<nav class="mobile-nav" id="mobileNav" aria-label="Терминалын навигац"><button type="button" data-view="quotes" aria-pressed="false">Үнэ<small>Quotes</small></button><button type="button" data-view="chart" class="on" aria-pressed="true">График<small>Chart</small></button><button type="button" data-view="order" aria-pressed="false">Захиалга<small>New Order</small></button><button type="button" data-view="trade" aria-pressed="false">Позиц<small>Trade</small></button><button type="button" data-view="history" aria-pressed="false">Түүх<small>History</small></button></nav><div id="toast" role="status" aria-live="polite"></div>
 
 <div class="overlay" id="onboard">
   <div class="modal">
@@ -709,7 +772,7 @@ function render(){
   $('buyBtn').disabled=$('sellBtn').disabled=!ready;
   $('feedStatus').textContent=mode==='sim'?'Зохиомол үнэ · бодит зах зээл биш':(ready?'Binance spot · '+new Date(live[sel].last).toLocaleTimeString('mn-MN',{timeZone:'Asia/Ulaanbaatar'})+' UB · виртуал USDT':'Үнэ хүлээж байна / хуучирсан · захиалга түр зогссон');
   $('aBalance').textContent=money(state.balance);
-  $('aEquity').textContent=money(eq);
+  $('aEquity').textContent=money(eq);$('aMargin').textContent=money(um);
   $('aFree').textContent=money(eq-um);
   $('aLevel').textContent= um>0?fmt(eq/um*100,1)+'%':'—';
   $('aLevel').className='val '+(um>0?(eq/um*100<80?'down':'up'):'');
@@ -719,16 +782,16 @@ function render(){
   const st=$('symtabs'), keys=modeKeys();
   if(st.dataset.mode!==mode){
     st.dataset.mode=mode;
-    st.innerHTML=keys.map(k=>`<div class="symtab" data-k="${k}"><span class="s">${symbolName(k)}</span><span class="p" id="tabp_${k}"></span></div>`).join('');
-    [...st.children].forEach(el=>el.onclick=()=>{ sel=el.dataset.k; draft=null; selId=null; resetTicket(); render(); onRealView(); });
+    st.innerHTML=keys.map(k=>`<button type="button" class="symtab" data-k="${k}" aria-pressed="false"><span class="s">${symbolName(k)}</span><span class="p watchbid" id="tabbid_${k}">—</span><span class="p watchask" id="tabask_${k}">—</span></button>`).join('');
+    [...st.children].forEach(el=>el.onclick=()=>{ sel=el.dataset.k; draft=null; selId=null; resetTicket(); if(isMobile())setMobileView('chart');else render(); onRealView(); });
   }
-  keys.forEach(k=>{ $('tabp_'+k).textContent=live[k].mid==null?'…':fmt(live[k].mid,SYMS[k].dec); });
-  [...st.children].forEach(el=>el.classList.toggle('on', el.dataset.k===sel));
+  keys.forEach(k=>{const q=quote(k),ok=freshQuote(k);for(const [side,val] of [['bid',q.bid],['ask',q.ask]]){const el=$('tab'+side+'_'+k);el.textContent=ok?fmt(val,SYMS[k].dec):'—';el.classList.toggle('stale-quote',!ok);}});
+  [...st.children].forEach(el=>{const active=el.dataset.k===sel;el.classList.toggle('on',active);el.setAttribute('aria-pressed',String(active));});
 
   // chart head + ticket prices
   const s=SYMS[sel], q=quote(sel), L=live[sel], has=L.mid!=null;
-  const px=v=>has?fmt(v,s.dec):'…';
-  $('chSym').textContent=mode==='real'?REAL[sel].name:s.name;
+  const px=v=>has&&freshQuote(sel)?fmt(v,s.dec):'—';
+  $('chSym').textContent=mode==='real'?REAL[sel].name:s.name;$('orderSymbol').textContent=symbolName(sel)+' · '+(mode==='real'?'Binance spot · виртуал':'Симуляци · виртуал');
   $('chBid').textContent=px(q.bid); $('chAsk').textContent=px(q.ask);
   $('chSpread').textContent=px(q.ask-q.bid);
   let ref=null;
@@ -746,7 +809,7 @@ function render(){
   renderTable();
   $('openCount').textContent=state.positions.length;
 }
-function resetTicket(){ const s=SYMS[sel]; $('vol').value=s.defVol; $('vol').step=s.step; $('sl').value=''; $('tp').value=''; const t=$('trig'); if(t)t.value=''; }
+function resetTicket(){ const s=SYMS[sel]; $('vol').value=s.defVol; $('vol').step=s.step; $('vol').min=s.step; $('sl').value=''; $('tp').value=''; const t=$('trig'); if(t)t.value=''; }
 
 /* ---------- Canvas chart ---------- */
 const cv=$('chart'), ctx=cv.getContext('2d');
@@ -792,6 +855,7 @@ function drawChart(){
   const L=live[sel], s=SYMS[sel];
   const dpr=window.devicePixelRatio||1;
   const w=cv.clientWidth, h=cv.clientHeight||360;
+  if(w<90){G=null;return;}
   cv.width=w*dpr; cv.height=h*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.clearRect(0,0,w,h);
   const padR=72, padT=8, axisH=22, plotW=w-padR;
@@ -1049,6 +1113,7 @@ function line(val,col,label,y,plotW,padR,dash){
 /* ---------- Tables ---------- */
 let ledgerView='open';
 function renderTable(){
+  if(isMobile()&&!['trade','history'].includes(document.body.dataset.mobileView))return;
   const showStats = ledgerView==='stats';
   $('tblBox').style.display = showStats?'none':'block';
   $('statsBox').style.display = showStats?'block':'none';
@@ -1315,8 +1380,14 @@ $('realismBtn').onclick=async()=>{
  if(enabled){const a=prompt('Buy swap / лот / симуляцийн UTC өдөр (сөрөг = зардал, эерэг = орлого):','-3');if(a===null)return;const b=prompt('Sell swap / лот / симуляцийн UTC өдөр:','-2');if(b===null)return;swapLong=Number(a);swapShort=Number(b);if(a.trim()===''||b.trim()===''||![swapLong,swapShort].every(x=>Number.isFinite(x)&&Math.abs(x)<=10000)){toast('Swap утга буруу.','bad');return;}}
  Object.assign(state,{realism:enabled,swapLong,swapShort});await persist();render();toast('Симуляцийн нөхцөл хадгалагдлаа','good');
 };
-document.querySelectorAll('.ltab').forEach(t=>t.onclick=()=>{ ledgerView=t.dataset.v;
-  document.querySelectorAll('.ltab').forEach(x=>x.classList.toggle('on',x===t)); renderTable(); });
+const mobileQuery=window.matchMedia('(max-width:900px)');
+function isMobile(){return mobileQuery.matches;}
+function setLedgerView(view){ledgerView=view;document.querySelectorAll('.ltab').forEach(x=>{const active=x.dataset.v===view;x.classList.toggle('on',active);x.setAttribute('aria-pressed',String(active));});renderTable();}
+function setMobileView(view){if(!['quotes','chart','order','trade','history'].includes(view))return;document.body.dataset.mobileView=view;[...$('mobileNav').children].forEach(x=>{const active=x.dataset.view===view;x.classList.toggle('on',active);x.setAttribute('aria-pressed',String(active));});if(view==='trade')setLedgerView('open');if(view==='history')setLedgerView('hist');render();if(isMobile()){const target=view==='quotes'?document.querySelector('.watch'):view==='chart'?$('chartPanel'):view==='order'?$('orderPanel'):$('ledgerPanel');target?.scrollIntoView({block:'start',behavior:'auto'});}}
+document.body.dataset.mobileView='chart';
+[...$('mobileNav').children].forEach(x=>x.onclick=()=>setMobileView(x.dataset.view));
+document.querySelectorAll('.ltab').forEach(t=>t.onclick=()=>setLedgerView(t.dataset.v));
+mobileQuery.addEventListener('change',()=>render());
 
 // order type
 [...$('otype').children].forEach(b=>b.onclick=()=>{ orderType=b.dataset.o;
