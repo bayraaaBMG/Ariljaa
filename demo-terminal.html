@@ -14,9 +14,6 @@
 <meta property="og:description" content="Бодит мөнгөгүйгээр арилжаа дадлагажих симуляц: stop-loss, лотын хэмжээ, эрсдэлийн тооцоо, статистик. Үнэ зохиомол, бодит мөнгөнд шилждэггүй.">
 <meta property="og:url" content="https://ariljaa.vercel.app/demo-terminal.html">
 <meta name="twitter:card" content="summary">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@400;600;700;800&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
     --ink:#0c0a08; --ink-2:#131009; --panel:#1a1610; --panel-2:#221d15;
@@ -27,11 +24,11 @@
     --green-bg:rgba(67,196,122,.12); --red-bg:rgba(224,86,75,.12);
   }
   *{margin:0;padding:0;box-sizing:border-box}
-  body{background:var(--ink);color:var(--cream);font-family:'Manrope',sans-serif;
+  body{background:var(--ink);color:var(--cream);font-family:'Segoe UI',Arial,sans-serif;
     -webkit-font-smoothing:antialiased;overflow-x:hidden;
     background-image:radial-gradient(900px 480px at 90% -8%,rgba(224,165,38,.07),transparent 60%);}
   ::selection{background:var(--amber);color:var(--ink)}
-  .mono{font-family:'JetBrains Mono',monospace}
+  .mono{font-family:Consolas,'Liberation Mono',monospace}
   .wrap{max-width:1280px;margin:0 auto;padding:0 18px}
   .up{color:var(--green)} .down{color:var(--red)}
 
@@ -41,11 +38,11 @@
   .brand{display:flex;align-items:center;gap:11px;line-height:1}
   .brand-mark{flex:none;display:block}
   .brand-text{display:flex;flex-direction:column;line-height:1}
-  .brand .k{font-family:'JetBrains Mono',monospace;font-size:.62rem;letter-spacing:.28em;
+  .brand .k{font-family:Consolas,'Liberation Mono',monospace;font-size:.62rem;letter-spacing:.28em;
     text-transform:uppercase;color:var(--amber);margin-bottom:7px}
-  .brand .t{font-family:'Spectral',serif;font-weight:800;font-size:1.5rem;letter-spacing:-.01em}
+  .brand .t{font-family:Georgia,'Times New Roman',serif;font-weight:800;font-size:1.5rem;letter-spacing:-.01em}
   .controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  .btn{font-family:'JetBrains Mono',monospace;font-size:.72rem;letter-spacing:.05em;
+  .btn{font-family:Consolas,'Liberation Mono',monospace;font-size:.72rem;letter-spacing:.05em;
     background:var(--panel);border:1px solid var(--line);color:var(--cream-dim);
     padding:9px 14px;border-radius:8px;cursor:pointer;transition:.2s;text-transform:uppercase;
     text-decoration:none;display:inline-flex;align-items:center;gap:5px}
@@ -54,24 +51,24 @@
   .btn.danger:hover{border-color:var(--red);color:var(--red)}
   .speeds{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
   .speeds button{background:var(--panel);border:none;color:var(--cream-dim);padding:9px 12px;
-    font-family:'JetBrains Mono',monospace;font-size:.72rem;cursor:pointer;transition:.2s}
+    font-family:Consolas,'Liberation Mono',monospace;font-size:.72rem;cursor:pointer;transition:.2s}
   .speeds button.on{background:var(--amber);color:var(--ink);font-weight:700}
 
   /* account strip */
   .acct{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--line);
     border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:16px 0}
   .acct .cell{background:var(--panel);padding:14px 16px}
-  .acct .lab{font-family:'JetBrains Mono',monospace;font-size:.6rem;letter-spacing:.12em;
+  .acct .lab{font-family:Consolas,'Liberation Mono',monospace;font-size:.6rem;letter-spacing:.12em;
     text-transform:uppercase;color:var(--muted);margin-bottom:7px}
-  .acct .val{font-family:'JetBrains Mono',monospace;font-size:1.22rem;font-weight:700}
+  .acct .val{font-family:Consolas,'Liberation Mono',monospace;font-size:1.22rem;font-weight:700}
 
   /* tabs */
   .symtabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
   .symtabs::-webkit-scrollbar{display:none}
   .symtab{background:var(--panel);border:1px solid var(--line);border-radius:9px;
     padding:10px 16px;cursor:pointer;transition:.2s;white-space:nowrap;display:flex;flex-direction:column;gap:3px;min-width:128px}
-  .symtab .s{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:.82rem;letter-spacing:.04em}
-  .symtab .p{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--cream-dim)}
+  .symtab .s{font-family:Consolas,'Liberation Mono',monospace;font-weight:700;font-size:.82rem;letter-spacing:.04em}
+  .symtab .p{font-family:Consolas,'Liberation Mono',monospace;font-size:.72rem;color:var(--cream-dim)}
   .symtab.on{border-color:var(--amber);background:var(--panel-2)}
   .symtab.on .s{color:var(--amber)}
 
@@ -80,10 +77,10 @@
   .chartwrap{background:var(--panel);border:1px solid var(--line);border-radius:14px;
     padding:14px 14px 8px;position:relative;min-height:420px;display:flex;flex-direction:column}
   .chart-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px}
-  .chart-head .sym{font-family:'Spectral',serif;font-weight:700;font-size:1.4rem}
+  .chart-head .sym{font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:1.4rem}
   .chart-head .quote{display:flex;gap:18px;align-items:baseline;flex-wrap:wrap}
-  .chart-head .quote .q{font-family:'JetBrains Mono',monospace;font-size:1.05rem;font-weight:700}
-  .chart-head .quote small{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--muted);
+  .chart-head .quote .q{font-family:Consolas,'Liberation Mono',monospace;font-size:1.05rem;font-weight:700}
+  .chart-head .quote small{font-family:Consolas,'Liberation Mono',monospace;font-size:.6rem;color:var(--muted);
     display:block;text-transform:uppercase;letter-spacing:.1em;margin-bottom:2px}
   canvas{display:block}
 
@@ -91,11 +88,11 @@
   .chart-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
   .tfbar{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
   .tfbar button{background:var(--ink-2);border:none;border-right:1px solid var(--line-soft);color:var(--cream-dim);
-    padding:7px 12px;font-family:'JetBrains Mono',monospace;font-size:.7rem;cursor:pointer;transition:.2s}
+    padding:7px 12px;font-family:Consolas,'Liberation Mono',monospace;font-size:.7rem;cursor:pointer;transition:.2s}
   .tfbar button:last-child{border-right:none}
   .tfbar button:hover{color:var(--amber)}
   .tfbar button.on{background:var(--amber);color:var(--ink);font-weight:700}
-  .tf-note{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--muted)}
+  .tf-note{font-family:Consolas,'Liberation Mono',monospace;font-size:.6rem;color:var(--muted)}
   .chart-body{flex:1;display:flex;gap:8px;min-height:400px}
   .tools{flex:none;width:38px;display:flex;flex-direction:column;align-items:center;gap:4px;
     background:var(--ink-2);border:1px solid var(--line-soft);border-radius:9px;padding:5px 0}
@@ -108,15 +105,15 @@
   .tools svg{width:18px;height:18px}
   .plot{flex:1;position:relative;min-width:0}
   #chart{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:pan-y}
-  .legend{position:absolute;left:8px;top:4px;pointer-events:none;font-family:'JetBrains Mono',monospace;
+  .legend{position:absolute;left:8px;top:4px;pointer-events:none;font-family:Consolas,'Liberation Mono',monospace;
     font-size:.68rem;color:var(--muted);line-height:1.6;text-shadow:0 1px 3px #000}
-  .legend b{font-family:'Manrope',sans-serif;font-weight:700;font-size:.8rem;color:var(--cream)}
+  .legend b{font-family:'Segoe UI',Arial,sans-serif;font-weight:700;font-size:.8rem;color:var(--cream)}
   .legend i{font-style:normal;margin-right:8px}
   .legend .sim{font-size:.56rem;letter-spacing:.1em;text-transform:uppercase;color:var(--red);
     border:1px solid var(--red-d);border-radius:4px;padding:1px 5px;margin-left:4px}
   .drawhint{position:absolute;left:8px;bottom:30px;max-width:calc(100% - 90px);pointer-events:none;display:none;
     background:rgba(12,10,8,.9);border:1px solid var(--amber);border-radius:7px;padding:6px 10px;
-    font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--cream-dim);line-height:1.55}
+    font-family:Consolas,'Liberation Mono',monospace;font-size:.62rem;color:var(--cream-dim);line-height:1.55}
   .drawhint.show{display:block}
   .drawhint b{color:var(--amber)}
   .drawhint .w{color:var(--red)}
@@ -125,11 +122,11 @@
   .modebar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 10px}
   .modetoggle{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--ink-2)}
   .modetoggle button{border:none;background:none;color:var(--cream-dim);padding:10px 20px;min-height:44px;
-    font-family:'Manrope',sans-serif;font-weight:700;font-size:.9rem;cursor:pointer;transition:.2s}
+    font-family:'Segoe UI',Arial,sans-serif;font-weight:700;font-size:.9rem;cursor:pointer;transition:.2s}
   .modetoggle button:hover{color:var(--cream)}
   .modetoggle button.on[data-mode="sim"]{background:var(--amber);color:var(--ink)}
   .modetoggle button.on[data-mode="real"]{background:var(--green);color:#06120a}
-  .modenote{font-family:'JetBrains Mono',monospace;font-size:.64rem;color:var(--muted);line-height:1.5}
+  .modenote{font-family:Consolas,'Liberation Mono',monospace;font-size:.64rem;color:var(--muted);line-height:1.5}
   .legend .realtag{font-size:.56rem;letter-spacing:.1em;text-transform:uppercase;color:var(--green);
     border:1px solid var(--green-d);border-radius:4px;padding:1px 5px;margin-left:4px}
   .legend .stale{color:var(--amber)}
@@ -141,13 +138,13 @@
 
   /* order ticket */
   .ticket{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;height:fit-content}
-  .ticket h3{font-family:'Spectral',serif;font-size:1.1rem;font-weight:700;margin-bottom:4px}
-  .ticket .notional{font-family:'JetBrains Mono',monospace;font-size:.66rem;color:var(--muted);margin-bottom:16px}
+  .ticket h3{font-family:Georgia,'Times New Roman',serif;font-size:1.1rem;font-weight:700;margin-bottom:4px}
+  .ticket .notional{font-family:Consolas,'Liberation Mono',monospace;font-size:.66rem;color:var(--muted);margin-bottom:16px}
   .fld{margin-bottom:14px}
-  .fld label{display:block;font-family:'JetBrains Mono',monospace;font-size:.62rem;letter-spacing:.1em;
+  .fld label{display:block;font-family:Consolas,'Liberation Mono',monospace;font-size:.62rem;letter-spacing:.1em;
     text-transform:uppercase;color:var(--muted);margin-bottom:6px}
   .fld input{width:100%;background:var(--ink);border:1px solid var(--line);border-radius:8px;
-    padding:11px 12px;color:var(--cream);font-family:'JetBrains Mono',monospace;font-size:.95rem;transition:.2s}
+    padding:11px 12px;color:var(--cream);font-family:Consolas,'Liberation Mono',monospace;font-size:.95rem;transition:.2s}
   .fld input:focus{outline:none;border-color:var(--amber)}
   .volrow{display:flex;gap:8px;align-items:stretch}
   .volrow input{flex:1}
@@ -157,37 +154,37 @@
   .sltp{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .trade-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
   .tbtn{border:none;border-radius:10px;padding:14px 8px;cursor:pointer;color:#fff;
-    font-family:'Manrope',sans-serif;font-weight:800;font-size:.92rem;text-transform:uppercase;letter-spacing:.04em;
+    font-family:'Segoe UI',Arial,sans-serif;font-weight:800;font-size:.92rem;text-transform:uppercase;letter-spacing:.04em;
     display:flex;flex-direction:column;gap:3px;transition:transform .12s,filter .2s}
   .tbtn:hover{filter:brightness(1.12)} .tbtn:active{transform:scale(.97)}
-  .tbtn small{font-family:'JetBrains Mono',monospace;font-size:.82rem;font-weight:500;opacity:.92}
+  .tbtn small{font-family:Consolas,'Liberation Mono',monospace;font-size:.82rem;font-weight:500;opacity:.92}
   .tbtn.sell{background:linear-gradient(180deg,var(--red),var(--red-d))}
   .tbtn.buy{background:linear-gradient(180deg,var(--green),var(--green-d))}
-  .hint{font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--muted);margin-top:12px;line-height:1.5}
+  .hint{font-family:Consolas,'Liberation Mono',monospace;font-size:.62rem;color:var(--muted);margin-top:12px;line-height:1.5}
 
   .otype{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:14px}
   .otype button{flex:1;background:var(--ink);border:none;color:var(--cream-dim);padding:9px;cursor:pointer;
-    font-family:'JetBrains Mono',monospace;font-size:.72rem;letter-spacing:.04em;transition:.2s}
+    font-family:Consolas,'Liberation Mono',monospace;font-size:.72rem;letter-spacing:.04em;transition:.2s}
   .otype button.on{background:var(--panel-2);color:var(--amber);font-weight:700}
   .risksize{background:var(--ink-2);border:1px solid var(--line-soft);border-radius:9px;padding:11px 12px;margin:4px 0 14px}
-  .rs-row{display:flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:.66rem;color:var(--cream-dim);flex-wrap:wrap}
+  .rs-row{display:flex;align-items:center;gap:8px;font-family:Consolas,'Liberation Mono',monospace;font-size:.66rem;color:var(--cream-dim);flex-wrap:wrap}
   .rs-row input{width:54px;background:var(--ink);border:1px solid var(--line);border-radius:6px;color:var(--cream);
-    padding:6px 8px;font-family:'JetBrains Mono',monospace;font-size:.8rem}
+    padding:6px 8px;font-family:Consolas,'Liberation Mono',monospace;font-size:.8rem}
   .rs-row .btn{padding:7px 11px;font-size:.66rem}
-  .rs-out{font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--muted);margin-top:9px;line-height:1.5}
+  .rs-out{font-family:Consolas,'Liberation Mono',monospace;font-size:.62rem;color:var(--muted);margin-top:9px;line-height:1.5}
   .modbtn{background:var(--ink-2);border:1px solid var(--line);color:var(--cream-dim);border-radius:6px;
-    padding:5px 9px;font-family:'JetBrains Mono',monospace;font-size:.68rem;cursor:pointer;transition:.2s;margin-right:6px}
+    padding:5px 9px;font-family:Consolas,'Liberation Mono',monospace;font-size:.68rem;cursor:pointer;transition:.2s;margin-right:6px}
   .modbtn:hover{border-color:var(--amber);color:var(--amber)}
   .pill.pend{background:rgba(224,165,38,.13);color:var(--amber)}
 
   /* stats */
   .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}
   .scard{background:var(--ink-2);border:1px solid var(--line-soft);border-radius:11px;padding:15px 16px}
-  .scard .k{font-family:'JetBrains Mono',monospace;font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;
+  .scard .k{font-family:Consolas,'Liberation Mono',monospace;font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;
     color:var(--muted);margin-bottom:8px}
-  .scard .v{font-family:'Spectral',serif;font-size:1.5rem;font-weight:700}
+  .scard .v{font-family:Georgia,'Times New Roman',serif;font-size:1.5rem;font-weight:700}
   .eqwrap{background:var(--ink-2);border:1px solid var(--line-soft);border-radius:11px;padding:16px}
-  .eqwrap .t{font-family:'JetBrains Mono',monospace;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;
+  .eqwrap .t{font-family:Consolas,'Liberation Mono',monospace;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;
     color:var(--muted);margin-bottom:10px}
   #eqCanvas{width:100%;height:180px;display:block}
   @media(max-width:900px){ .stat-grid{grid-template-columns:repeat(2,1fr)} }
@@ -195,34 +192,34 @@
   /* positions / history */
   .ledger{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
   .ltabs{display:flex;border-bottom:1px solid var(--line)}
-  .ltab{flex:none;padding:13px 20px;font-family:'JetBrains Mono',monospace;font-size:.72rem;letter-spacing:.06em;
+  .ltab{flex:none;padding:13px 20px;font-family:Consolas,'Liberation Mono',monospace;font-size:.72rem;letter-spacing:.06em;
     text-transform:uppercase;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:.2s}
   .ltab.on{color:var(--amber);border-bottom-color:var(--amber)}
   .tablewrap{overflow-x:auto}
   table{width:100%;border-collapse:collapse;min-width:680px}
-  th{font-family:'JetBrains Mono',monospace;font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;
+  th{font-family:Consolas,'Liberation Mono',monospace;font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;
     color:var(--muted);text-align:right;padding:11px 14px;font-weight:500;border-bottom:1px solid var(--line-soft)}
   th:first-child,td:first-child{text-align:left}
-  td{font-family:'JetBrains Mono',monospace;font-size:.82rem;padding:12px 14px;text-align:right;
+  td{font-family:Consolas,'Liberation Mono',monospace;font-size:.82rem;padding:12px 14px;text-align:right;
     border-bottom:1px solid var(--line-soft);color:var(--cream-dim)}
   tr:last-child td{border-bottom:none}
   .pill{display:inline-block;padding:3px 9px;border-radius:5px;font-size:.66rem;font-weight:700;letter-spacing:.05em}
   .pill.buy{background:var(--green-bg);color:var(--green)}
   .pill.sell{background:var(--red-bg);color:var(--red)}
   .closebtn{background:var(--ink-2);border:1px solid var(--line);color:var(--cream-dim);border-radius:6px;
-    padding:5px 11px;font-family:'JetBrains Mono',monospace;font-size:.68rem;cursor:pointer;transition:.2s}
+    padding:5px 11px;font-family:Consolas,'Liberation Mono',monospace;font-size:.68rem;cursor:pointer;transition:.2s}
   .closebtn:hover{border-color:var(--red);color:var(--red)}
-  .empty{padding:34px;text-align:center;color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:.8rem}
+  .empty{padding:34px;text-align:center;color:var(--muted);font-family:Consolas,'Liberation Mono',monospace;font-size:.8rem}
 
   /* toast */
   #toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(120%);
     background:var(--panel-2);border:1px solid var(--amber);border-radius:10px;padding:13px 20px;
-    font-family:'JetBrains Mono',monospace;font-size:.82rem;color:var(--cream);z-index:100;
+    font-family:Consolas,'Liberation Mono',monospace;font-size:.82rem;color:var(--cream);z-index:100;
     box-shadow:0 18px 50px -16px rgba(0,0,0,.8);transition:transform .35s cubic-bezier(.2,.9,.3,1);max-width:90vw}
   #toast.show{transform:translateX(-50%) translateY(0)}
   #toast.bad{border-color:var(--red)} #toast.good{border-color:var(--green)}
 
-  .note{font-family:'JetBrains Mono',monospace;font-size:.66rem;color:var(--muted);text-align:center;
+  .note{font-family:Consolas,'Liberation Mono',monospace;font-size:.66rem;color:var(--muted);text-align:center;
     padding:26px 0 40px;line-height:1.7}
   .note b{color:var(--amber)}
 
@@ -230,18 +227,18 @@
   .simbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;
     background:var(--red-bg);border:1px solid var(--red-d);border-radius:10px;padding:9px 14px;
     font-size:.82rem;color:var(--cream-dim);line-height:1.45}
-  .simbar>b{font-family:'JetBrains Mono',monospace;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;
+  .simbar>b{font-family:Consolas,'Liberation Mono',monospace;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;
     color:var(--ink);background:var(--red);border-radius:6px;padding:3px 8px;flex:none}
   .simbar span b{color:var(--cream)}
   .reality{margin-top:14px;border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:8px;
     padding:10px 12px;background:var(--ink-2)}
-  .reality .rh{font-family:'JetBrains Mono',monospace;font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;
+  .reality .rh{font-family:Consolas,'Liberation Mono',monospace;font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;
     color:var(--amber);margin-bottom:6px}
   .reality ul{list-style:none;display:grid;gap:5px}
   .reality li{font-size:.74rem;color:var(--cream-dim);line-height:1.45}
   .reality li b{color:var(--cream)}
   .kb-hint{
-    font-family:'JetBrains Mono',monospace;font-size:.62rem;
+    font-family:Consolas,'Liberation Mono',monospace;font-size:.62rem;
     color:var(--muted);padding:6px 0 0;letter-spacing:.06em;
   }
   .kb-hint b{color:var(--cream-dim)}
@@ -255,14 +252,14 @@
     border-radius:18px;max-width:560px;width:100%;padding:34px 32px;box-shadow:0 30px 80px -20px rgba(0,0,0,.9);
     max-height:88vh;overflow-y:auto;animation:pop .35s cubic-bezier(.2,.9,.3,1)}
   @keyframes pop{from{transform:translateY(20px) scale(.97);opacity:0}to{transform:none;opacity:1}}
-  .modal .mk{font-family:'JetBrains Mono',monospace;font-size:.66rem;letter-spacing:.26em;
+  .modal .mk{font-family:Consolas,'Liberation Mono',monospace;font-size:.66rem;letter-spacing:.26em;
     text-transform:uppercase;color:var(--amber);margin-bottom:12px}
-  .modal h2{font-family:'Spectral',serif;font-weight:800;font-size:1.8rem;line-height:1.1;margin-bottom:8px;letter-spacing:-.01em}
+  .modal h2{font-family:Georgia,'Times New Roman',serif;font-weight:800;font-size:1.8rem;line-height:1.1;margin-bottom:8px;letter-spacing:-.01em}
   .modal .sub{color:var(--cream-dim);font-weight:300;font-size:1rem;line-height:1.6;margin-bottom:22px}
   .steps{display:grid;gap:13px;margin-bottom:24px}
   .stp{display:flex;gap:14px;align-items:flex-start}
   .stp .n{flex:none;width:30px;height:30px;border-radius:8px;background:var(--ink);border:1px solid var(--amber);
-    color:var(--amber);font-family:'JetBrains Mono',monospace;font-weight:700;font-size:.85rem;
+    color:var(--amber);font-family:Consolas,'Liberation Mono',monospace;font-weight:700;font-size:.85rem;
     display:flex;align-items:center;justify-content:center}
   .stp .tx{font-size:.94rem;color:var(--cream-dim);font-weight:300;line-height:1.55}
   .stp .tx b{color:var(--cream);font-weight:600}
@@ -270,7 +267,7 @@
     font-size:.84rem;color:var(--cream-dim);line-height:1.55;margin-bottom:24px}
   .modal .warn b{color:var(--red)}
   .modal .start{width:100%;background:var(--amber);color:var(--ink);border:none;border-radius:11px;
-    padding:15px;font-family:'Manrope',sans-serif;font-weight:800;font-size:1rem;cursor:pointer;
+    padding:15px;font-family:'Segoe UI',Arial,sans-serif;font-weight:800;font-size:1rem;cursor:pointer;
     text-transform:uppercase;letter-spacing:.04em;transition:filter .2s}
   .modal .start:hover{filter:brightness(1.08)}
 
@@ -294,7 +291,7 @@
 .wrap{max-width:1680px;padding-inline:20px}
 .main{grid-template-columns:minmax(170px,210px) minmax(0,1fr) minmax(280px,320px);align-items:start;gap:12px}
 .watch{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
-.paneltitle{font-family:'Manrope',sans-serif;font-size:.92rem;font-weight:800;margin-bottom:10px}
+.paneltitle{font-family:'Segoe UI',Arial,sans-serif;font-size:.92rem;font-weight:800;margin-bottom:10px}
 .paneltitle small{display:block;font-size:.72rem;font-weight:500;color:var(--cream-dim);margin-top:3px}
 .watch-head{display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:.65rem;color:var(--cream-dim);text-align:right;margin:10px 0 4px}
 .watch-head .watch-label{display:none}.watch .symtabs{display:grid;gap:5px;overflow:visible;padding:0}
@@ -910,7 +907,7 @@ function drawChart(){
   $('indicatorReadout').textContent='';$('oscCanvas').hidden=true;
   if(!groups.length){
     G=null;
-    ctx.fillStyle='#80776a'; ctx.font='12px "JetBrains Mono", monospace'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillStyle='#80776a'; ctx.font='12px Consolas, monospace'; ctx.textAlign='center'; ctx.textBaseline='middle';
     ctx.fillText('Бодит үнэ ачааллаж байна…', w/2, h/2);
     $('legend').innerHTML=`<div><b>${REAL[sel]?REAL[sel].name:s.name}</b> · ${tfLabel(tf)} <span class="realtag">● Бодит үнэ</span></div>`;
     return;
@@ -931,7 +928,7 @@ function drawChart(){
      T:x=>t0+Math.round((x-cw/2)/cw)*ms, P:y=>lo+((padT+plotH-y)/plotH)*(hi-lo)};
 
   // үнийн тор + тэнхлэг
-  ctx.font='10px "JetBrains Mono", monospace'; ctx.textBaseline='middle'; ctx.lineWidth=1;
+  ctx.font='10px Consolas, monospace'; ctx.textBaseline='middle'; ctx.lineWidth=1;
   const rows=Math.max(3,Math.floor(plotH/55));
   for(let i=0;i<=rows;i++){
     const gy=padT+plotH*i/rows, val=lo+(hi-lo)*(1-((gy-padT)/plotH));
@@ -948,7 +945,7 @@ function drawChart(){
     if(gx<20||gx>plotW-20) return;
     ctx.strokeStyle='rgba(255,255,255,.035)'; ctx.beginPath(); ctx.moveTo(gx,padT); ctx.lineTo(gx,bottom); ctx.stroke();
     ctx.fillStyle=midnight?'#b8ad99':'#80776a';
-    ctx.font=(midnight?'bold ':'')+'10px "JetBrains Mono", monospace';
+    ctx.font=(midnight?'bold ':'')+'10px Consolas, monospace';
     ctx.fillText(midnight?p2(d.getMonth()+1)+'/'+p2(d.getDate()):p2(d.getHours())+':'+p2(d.getMinutes()), gx, bottom+axisH/2+1);
   });
   ctx.strokeStyle='#332c22'; ctx.beginPath(); ctx.moveTo(0,bottom+.5); ctx.lineTo(w,bottom+.5); ctx.moveTo(plotW+.5,0); ctx.lineTo(plotW+.5,bottom); ctx.stroke();
@@ -988,7 +985,7 @@ function drawChart(){
   ctx.strokeStyle='rgba(224,165,38,.55)'; ctx.setLineDash([4,4]);
   ctx.beginPath(); ctx.moveTo(0,cyp); ctx.lineTo(plotW,cyp); ctx.stroke(); ctx.setLineDash([]);
   ctx.fillStyle='#e0a526'; ctx.fillRect(plotW,cyp-9,padR,18);
-  ctx.fillStyle='#0c0a08'; ctx.textAlign='left'; ctx.font='bold 10px "JetBrains Mono"'; ctx.fillText(fmt(L.mid,s.dec),plotW+8,cyp);
+  ctx.fillStyle='#0c0a08'; ctx.textAlign='left'; ctx.font='bold 10px Consolas'; ctx.fillText(fmt(L.mid,s.dec),plotW+8,cyp);
 
   // позицийн шугамууд
   state.positions.filter(p=>p.sym===sel).forEach(p=>{
@@ -1009,7 +1006,7 @@ function drawChart(){
     if(slot-off>=0&&slot-off<groups.length) hIdx=slot-off;
     ctx.strokeStyle='rgba(184,173,153,.45)'; ctx.setLineDash([3,4]);
     ctx.beginPath(); ctx.moveTo(sx,0); ctx.lineTo(sx,bottom); ctx.moveTo(0,hover.y); ctx.lineTo(plotW,hover.y); ctx.stroke(); ctx.setLineDash([]);
-    ctx.font='10px "JetBrains Mono"';
+    ctx.font='10px Consolas';
     if(hover.y<=padT+plotH+6){
       ctx.fillStyle='#3a332a'; ctx.fillRect(plotW,hover.y-9,padR,18);
       ctx.fillStyle='#ede4d3'; ctx.textAlign='left'; ctx.fillText(fmt(G.P(hover.y),s.dec),plotW+8,hover.y);
@@ -1067,7 +1064,7 @@ function drawDrawings(s){
       ctx.globalAlpha=1; ctx.strokeRect(Math.min(x1,x2),Math.min(y1,y2),Math.abs(x2-x1),Math.abs(y2-y1));
     } else if(d.type==='fib'){
       const xa=Math.min(X(d.a.t),X(d.b.t)), xb=Math.max(X(d.a.t),X(d.b.t));
-      ctx.font='9px "JetBrains Mono"'; ctx.textAlign='left'; ctx.textBaseline='bottom';
+      ctx.font='9px Consolas'; ctx.textAlign='left'; ctx.textBaseline='bottom';
       FIB.forEach((lv,i)=>{
         const pr=d.b.p+(d.a.p-d.b.p)*lv, gy=Y(pr);
         if(i<FIB.length-1){ const ny=Y(d.b.p+(d.a.p-d.b.p)*FIB[i+1]); ctx.globalAlpha=0.07; ctx.fillStyle=FIB_COL[i+1]; ctx.fillRect(xa,Math.min(gy,ny),xb-xa,Math.abs(ny-gy)); ctx.globalAlpha=1; }
@@ -1079,7 +1076,7 @@ function drawDrawings(s){
       ctx.beginPath(); ctx.moveTo(X(d.a.t),Y(d.a.p)); ctx.lineTo(X(d.b.t),Y(d.b.p)); ctx.stroke(); ctx.setLineDash([]);
     } else if(d.type==='text'){
       const tx=X(d.a.t), ty=Y(d.a.p);
-      ctx.font='600 12px Manrope, sans-serif'; ctx.textAlign='left';
+      ctx.font='600 12px Arial, sans-serif'; ctx.textAlign='left';
       const tw=ctx.measureText(d.txt).width;
       ctx.fillStyle='rgba(12,10,8,.78)'; ctx.fillRect(tx-4,ty-10,tw+8,20);
       if(on){ ctx.strokeStyle=DRAW_COL; ctx.strokeRect(tx-4,ty-10,tw+8,20); }
@@ -1088,7 +1085,7 @@ function drawDrawings(s){
   });
   ctx.restore();
   // хэвтээ шугамын үнийг тэнхлэг дээр
-  ctx.font='10px "JetBrains Mono"'; ctx.textAlign='left';
+  ctx.font='10px Consolas'; ctx.textAlign='left';
   drawings[sel].filter(d=>d.type==='hline').forEach(d=>{
     const gy=Y(d.p); if(gy<G.padT||gy>bottom) return;
     ctx.fillStyle=DRAW_COL; ctx.fillRect(plotW,gy-9,padR,18);
@@ -1105,7 +1102,7 @@ function hitTest(d,x,y){
   const {X,Y}=G, tol=6;
   if(d.type==='trend') return distSeg(x,y,X(d.a.t),Y(d.a.p),X(d.b.t),Y(d.b.p))<tol;
   if(d.type==='hline') return Math.abs(y-Y(d.p))<tol;
-  if(d.type==='text'){ ctx.font='600 12px Manrope, sans-serif'; const tx=X(d.a.t), ty=Y(d.a.p); return x>=tx-4&&x<=tx+ctx.measureText(d.txt).width+4&&Math.abs(y-ty)<=10; }
+  if(d.type==='text'){ ctx.font='600 12px Arial, sans-serif'; const tx=X(d.a.t), ty=Y(d.a.p); return x>=tx-4&&x<=tx+ctx.measureText(d.txt).width+4&&Math.abs(y-ty)<=10; }
   const x1=Math.min(X(d.a.t),X(d.b.t)), x2=Math.max(X(d.a.t),X(d.b.t));
   if(x<x1-tol||x>x2+tol) return false;
   if(d.type==='rect'){ const y1=Math.min(Y(d.a.p),Y(d.b.p)), y2=Math.max(Y(d.a.p),Y(d.b.p)); return y>=y1-tol&&y<=y2+tol; }
@@ -1189,7 +1186,7 @@ $('tools').addEventListener('click',e=>{
 function line(val,col,label,y,plotW,padR,dash){
   const gy=y(val); ctx.strokeStyle=col; ctx.lineWidth=1;
   if(dash)ctx.setLineDash([3,3]); ctx.beginPath(); ctx.moveTo(0,gy); ctx.lineTo(plotW,gy); ctx.stroke(); ctx.setLineDash([]);
-  ctx.fillStyle=col; ctx.font='9px "JetBrains Mono"'; ctx.textAlign='left'; ctx.fillText(label, 6, gy-5);
+  ctx.fillStyle=col; ctx.font='9px Consolas'; ctx.textAlign='left'; ctx.fillText(label, 6, gy-5);
 }
 
 $('exportHistory').onclick=()=>{if(!state.history.length)return;const blob=new Blob([csvHistory(state.history,symbolName,mode)],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ariljaa-'+mode+'-history.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
@@ -1273,7 +1270,7 @@ function renderStats(){
      <div class="scard"><div class="k">Balance drawdown</div><div class="v down">${money(maxDD)} · ${fmt(ddPct,1)}%</div></div>
    </div>
    <div class="eqwrap"><div class="t">Үлдэгдлийн муруй (balance curve) — хаагдсан арилжаа бүрийн дараах үлдэгдэл</div><canvas id="eqCanvas"></canvas></div>
-   <div style="font-family:'JetBrains Mono',monospace;font-size:.66rem;color:var(--muted);margin-top:14px;line-height:1.6">
+   <div style="font-family:Consolas,'Liberation Mono',monospace;font-size:.66rem;color:var(--muted);margin-top:14px;line-height:1.6">
      ${pf>=1.5?'→ Түүхэн profit factor 1.5-аас дээш; ирээдүйн үр дүнг батлахгүй. ':pf>=1?'→ Энэ түүхэнд profit factor 1-ээс дээш. ':'→ Profit factor 1-ээс доош — энэ систем одоогоор алдагдалтай. Юу болж байгааг тэмдэглэлээсээ хай. '}
      ${wr<50&&pf>=1?'Хожих хувь чинь 50%-аас бага ч ашигтай байна — учир нь ашиг чинь алдагдлаасаа том. Энэ бол зөв R:R-ийн хүч.':''}
    </div>`;
@@ -1283,7 +1280,7 @@ function drawEquity(){
   const cv=$('eqCanvas'); if(!cv)return; const ctx=cv.getContext('2d');
   const dpr=window.devicePixelRatio||1, w=cv.clientWidth, h=180;
   cv.width=w*dpr; cv.height=h*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,w,h);
-  const d=state.curve; if(d.length<2){ctx.fillStyle='#80776a';ctx.font='11px "JetBrains Mono"';ctx.fillText('Өгөгдөл хангалтгүй',12,90);return;}
+  const d=state.curve; if(d.length<2){ctx.fillStyle='#80776a';ctx.font='11px Consolas';ctx.fillText('Өгөгдөл хангалтгүй',12,90);return;}
   const hi=Math.max(...d), lo=Math.min(...d), pad=(hi-lo)*0.12||1;
   const top=hi+pad, bot=lo-pad, padL=8, padR=64;
   const x=i=>padL+i/(d.length-1)*(w-padL-padR), y=v=>10+(h-24)-((v-bot)/(top-bot))*(h-24);
@@ -1297,7 +1294,7 @@ function drawEquity(){
   ctx.lineTo(x(d.length-1),h-12);ctx.lineTo(x(0),h-12);ctx.closePath();ctx.fillStyle=grad;ctx.fill();
   ctx.beginPath(); d.forEach((v,i)=>{i?ctx.lineTo(x(i),y(v)):ctx.moveTo(x(i),y(v));});
   ctx.strokeStyle=col;ctx.lineWidth=2;ctx.stroke();
-  ctx.fillStyle=col;ctx.font='bold 11px "JetBrains Mono"';ctx.textAlign='left';
+  ctx.fillStyle=col;ctx.font='bold 11px Consolas';ctx.textAlign='left';
   ctx.fillText('$'+fmt(last,0), w-padR+6, y(last));
 }
 
