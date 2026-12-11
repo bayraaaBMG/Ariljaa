@@ -19,7 +19,7 @@
 <body>
 <div class="progress-bar" id="progressBar"></div>
 <button type="button" class="totop" id="toTop" aria-label="Дээш гүйлгэх">↑</button>
-<div class="ticker" role="note"><b>⚠ Мэдэгдэхүүн</b><span class="t-full">Жижиглэнгийн арилжаачдын 70–90% нь мөнгөө алддаг · Хурдан баяжих арга биш · Зөвхөн алдаж болох мөнгөөрөө арилж</span><span class="t-short">Арилжаачдын 70–90% нь мөнгөө алддаг</span></div>
+<div class="ticker" role="note"><b>⚠ Мэдэгдэхүүн</b><span class="t-full">CFD нь өндөр эрсдэлтэй · ESMA (2018): ЕХ-ны жижиглэнгийн CFD дансны 74–89% алдагдалтай · Хурдан баяжих арга биш</span><span class="t-short">CFD дансны 74–89% алдагдалтай (ESMA, 2018)</span></div>
 
 <nav class="chapnav">
   <div class="wrap chapnav-inner">
@@ -59,7 +59,7 @@
 
     <div class="term">
       <strong>Bid / Ask (Үнийн зөрүү · Spread)</strong>
-      <span>Bid — худалдан авагчид санал болгож буй үнэ. Ask — худалдагчдын үнэ. Хоорондын зөрүү нь <em>spread</em>. Энэ зөрүү бол далд зардал — орох даруйдаа л чи бага зэрэг алдагдалтай эхэлдэг.</span>
+      <span>Bid — та зарах боломжтой үнэ; Ask — та авах боломжтой үнэ. Ask − Bid = <em>spread</em>. Forex/CFD-д Buy нь Ask-аар нээгдэж Bid-аар хаагдана; Sell эсрэгээр. Шимтгэл болон гүйцэтгэлийн зөрүү нэмэгдэж болно.</span>
     </div>
     <div class="term">
       <strong>Long / Short</strong>
@@ -67,15 +67,15 @@
     </div>
     <div class="term">
       <strong>Хөшүүрэг (Leverage)</strong>
-      <span>Бага мөнгөөр их хэмжээний позиц барих. 1:100 хөшүүрэг гэдэг нь $100-аар $10,000 хөдөлгөнө гэсэн үг. <em>Хоёр талтай хутга</em> — ашгийг ч, алдагдлыг ч ижил хувиар томруулна. Эхлэгчдийн данс хагалдаг гол шалтгаан энэ.</span>
+      <span>1:100 хөшүүрэг нь энгийн жишээнд $10,000 нэрлэсэн позицод $100 маржин шаардана гэсэн үг. Брокерын нөхцөл өөр байж болно. Ижил позицийн ашиг, алдагдал хөшүүргээс шууд өөрчлөгдөхгүй; том позиц нээх боломж нь дансны эрсдэлийг нэмэгдүүлдэг.</span>
     </div>
     <div class="term">
       <strong>Маржин ба Margin Call</strong>
-      <span>Позиц барихад барьцаалагдсан мөнгө. Алдагдал хэт ихсэхэд брокер "нэмж мөнгө хий, эс бөгөөс хаана" гэдэг — энэ нь <em>margin call</em>. Данс хагалах дохио.</span>
+      <span>Маржин — позицод шаардагдах барьцаа. Equity = Balance + нээлттэй позицийн цэвэр ашиг/алдагдал; Free Margin = Equity − ашигласан маржин; Margin Level = Equity / Margin × 100% (маржин 0 биш үед). Margin Call нь эрсдэлийн анхааруулах түвшин, Stop Out нь албадан хаалтын түвшин. Босго ба хаалтын дараалал брокероос хамаарна.</span>
     </div>
     <div class="term">
       <strong>Захиалгын төрлүүд (Orders)</strong>
-      <span><b>Market</b> — одоогийн үнээр шууд. <b>Limit</b> — тогтоосон үнэд хүрвэл. <b>Stop / Stop-loss</b> — алдагдлыг таслах автомат гарц. <b>Take-profit</b> — ашгийг автоматаар авах. Stop-loss-гүй арилжаа бүү хий — хэзээ ч.</span>
+      <span><b>Market</b> — боломжит үнээр шууд биелүүлэх. <b>Buy Limit / Sell Limit</b> — одоогийн Ask-аас доош / Bid-аас дээш орох хүлээгдэж буй захиалга. <b>Buy Stop / Sell Stop</b> — одоогийн Ask-аас дээш / Bid-аас доош идэвхжих захиалга. <b>Stop Loss / Take Profit</b> — нээлттэй позицийг хаах нөхцөл; gap, slippage-ийн улмаас SL-ийн бодит алдагдал төлөвлөснөөс их байж болно. MT5-д Stop Limit ч дэмждэг.</span>
     </div>
     <div class="term">
       <strong>Ликвидет ба Slippage</strong>
@@ -83,9 +83,10 @@
     </div>
     <div class="term">
       <strong>Пип (Pip) — Форекст</strong>
-      <span>Форексийн хамгийн жижиг үнийн хөдөлгөөн. EUR/USD-д 1 пип = 0.0001. Ашиг/алдагдлыг пипээр хэмждэг. Хөшүүрэгтэй холбоход маш том дүн болж хувирна.</span>
+      <span>Пип нь Forex-ийн уламжлалт хэмжих нэгж: EUR/USD-д 0.0001, USD/JPY-д 0.01. Брокерын хамгийн жижиг tick үүнээс өөр байж болно. USD дансанд EUR/USD-ийн 1 стандарт лот (100,000 EUR) тутамд 1 пип = $10, 0.01 лотод $0.10. Ижил позицийн пипийн үнэ хөшүүргээс шууд хамаарахгүй.</span>
     </div>
 
+    <p class="body">Албан ёсны жишиг: <a href="https://www.metatrader5.com/en/terminal/help/trading/general_concept" target="_blank" rel="noopener">MT5 захиалга ба позиц</a> · <a href="https://www.metatrader5.com/en/terminal/help/trading/market_watch" target="_blank" rel="noopener">Хэрэгслийн үзүүлэлт</a>.</p>
     <div class="callout">
       <p>Эдгээр ойлголтыг жинхэнэ мөнгөгүйгээр демо терминал дээр туршаад ойлго. Онолын мэдлэг ба практик дадлага огт өөр мэдрэмж — хоёулангийг нь хий.</p>
     </div>
