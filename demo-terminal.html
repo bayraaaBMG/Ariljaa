@@ -354,6 +354,7 @@ body[data-mobile-view="trade"] .ledger,body[data-mobile-view="history"] .ledger{
 .ltab{padding:12px;font-size:.72rem}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+.indicator-controls,.chartZoom{display:flex;flex-wrap:wrap;gap:5px}.indicator-controls{margin-bottom:6px}.indicator-controls .btn,.chartZoom .btn{font-size:.64rem;padding:6px 8px}.indicator-readout{color:var(--cream-dim);font-size:.68rem;min-height:14px;overflow-wrap:anywhere}#oscCanvas{width:100%;height:130px;margin-top:6px}#oscCanvas[hidden]{display:none}.reportActions{display:flex;gap:8px;flex-wrap:wrap;padding:10px 16px}.reportActions .btn{font-size:.72rem}
 </style>
 </head>
 <body>
@@ -427,9 +428,9 @@ body[data-mobile-view="trade"] .ledger,body[data-mobile-view="history"] .ledger{
         <div class="tfbar" id="tfbar">
           <button data-tf="1" class="on">1m</button><button data-tf="5">5m</button><button data-tf="15">15m</button><button data-tf="60">1H</button><button data-tf="240">4H</button>
         </div>
-        <span class="tf-note" id="tfNote">Симуляцийн цаг: 1 минут ≈ 5 сек (1×)</span>
+        <div class="chartZoom"><button type="button" class="btn" id="zoomOut" aria-label="График жижигрүүлэх">−</button><button type="button" class="btn" id="zoomReset">100%</button><button type="button" class="btn" id="zoomIn" aria-label="График томруулах">+</button></div><span class="tf-note" id="tfNote">Симуляцийн цаг: 1 минут ≈ 5 сек (1×)</span>
       </div>
-      <div class="chart-body">
+      <div class="indicator-controls" id="indicatorControls" aria-label="Индикаторууд"><button type="button" class="btn" data-ind="ma" aria-pressed="false">MA 20</button><button type="button" class="btn" data-ind="ema" aria-pressed="false">EMA 20</button><button type="button" class="btn" data-ind="bb" aria-pressed="false">BB 20</button><button type="button" class="btn" data-ind="rsi" aria-pressed="false">RSI 14</button><button type="button" class="btn" data-ind="macd" aria-pressed="false">MACD</button></div><div class="indicator-readout" id="indicatorReadout"></div><div class="chart-body">
         <div class="tools" id="tools">
           <button data-tool="cursor" class="on" title="Курсор · зургийг сонгох (Del — устгах)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 3v7M12 14v7M3 12h7M14 12h7"/></svg></button>
           <div class="sep"></div>
@@ -447,6 +448,7 @@ body[data-mobile-view="trade"] .ledger,body[data-mobile-view="history"] .ledger{
           <div class="drawhint" id="drawHint"></div>
         </div>
       </div>
+      <canvas id="oscCanvas" hidden aria-label="RSI болон MACD график"></canvas>
     </div>
 
     <div class="ticket" id="orderPanel">
@@ -507,7 +509,7 @@ body[data-mobile-view="trade"] .ledger,body[data-mobile-view="history"] .ledger{
       <button type="button" class="ltab" data-v="hist" aria-pressed="false">History · Түүх</button>
       <button type="button" class="ltab" data-v="stats" aria-pressed="false">Statistics · Үр дүн</button>
     </div>
-    <div class="tablewrap" id="tblBox">
+    <div class="reportActions"><button type="button" class="btn" id="exportHistory">CSV · Арилжааны тайлан</button><a class="btn" href="learning.html">Тэмдэглэл</a><span class="hint">Сүүлийн 200 хаалтын түүх</span></div><div class="tablewrap" id="tblBox">
       <table id="tbl"><thead></thead><tbody></tbody></table>
     </div>
     <div id="statsBox" style="display:none;padding:20px 18px"></div>
@@ -807,7 +809,7 @@ function render(){
 
   drawChart();
   renderTable();
-  $('openCount').textContent=state.positions.length;
+  $('openCount').textContent=state.positions.length;$('exportHistory').disabled=!state.history.length;
 }
 function resetTicket(){ const s=SYMS[sel]; $('vol').value=s.defVol; $('vol').step=s.step; $('vol').min=s.step; $('sl').value=''; $('tp').value=''; const t=$('trig'); if(t)t.value=''; }
 
@@ -851,17 +853,32 @@ function groupsFor(k,m,n){
   return out;
 }
 
+function sma(v,p){let sum=0;return v.map((x,i)=>{sum+=x;if(i>=p)sum-=v[i-p];return i>=p-1?sum/p:null;});}
+function ema(v,p){let prev=null,seed=[];return v.map(x=>{if(x==null||!Number.isFinite(x))return null;if(prev===null){seed.push(x);if(seed.length<p)return null;prev=seed.reduce((a,b)=>a+b,0)/p;}else prev+=(x-prev)*2/(p+1);return prev;});}
+function rsi(v,p=14){let gain=0,loss=0;return v.map((x,i)=>{if(i===0)return null;const d=x-v[i-1],g=Math.max(d,0),l=Math.max(-d,0);if(i<=p){gain+=g;loss+=l;if(i<p)return null;gain/=p;loss/=p;}else{gain=(gain*(p-1)+g)/p;loss=(loss*(p-1)+l)/p;}return gain===0&&loss===0?50:loss===0?100:100-100/(1+gain/loss);});}
+function boll(v,p=20){const mid=sma(v,p);return {mid,upper:mid.map((m,i)=>m===null?null:m+2*Math.sqrt(v.slice(i-p+1,i+1).reduce((a,x)=>a+(x-m)**2,0)/p)),lower:mid.map((m,i)=>m===null?null:m-2*Math.sqrt(v.slice(i-p+1,i+1).reduce((a,x)=>a+(x-m)**2,0)/p))};}
+function macd(v){const a=ema(v,12),b=ema(v,26),line=a.map((x,i)=>x===null||b[i]===null?null:x-b[i]),signal=ema(line,9);return {line,signal,hist:line.map((x,i)=>x===null||signal[i]===null?null:x-signal[i])};}
+function csvHistory(H,symbol,mode){const rows=[['mode','symbol','side','lots','entry','exit','net_pnl','commission','swap','reason','closed_utc']];for(const h of H){rows.push([mode,symbol(h.sym),h.dir===1?'Buy':'Sell',h.lots,h.open,h.close,h.pnl,h.fee||0,h.swap||0,['Manual','SL','TP','Stop Out'].includes(h.reason)?h.reason:'',new Date(h.t).toISOString()]);}return '\uFEFF'+rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\r\n');}
+let chartZoom=1,indicatorKey='',indicatorCache=null;
+const enabledIndicators=new Set();
+function indicatorData(groups){
+ const key=mode+'|'+sel+'|'+tf+'|'+groups.length+'|'+groups[0]?.t+'|'+groups.at(-1)?.t+'|'+groups.at(-1)?.c;
+ if(key===indicatorKey&&indicatorCache)return indicatorCache;
+ const v=groups.map(c=>c.c);indicatorKey=key;indicatorCache={ma:sma(v,20),ema:ema(v,20),bb:boll(v,20),rsi:rsi(v),macd:macd(v)};return indicatorCache;
+}
 function drawChart(){
   const L=live[sel], s=SYMS[sel];
-  const dpr=window.devicePixelRatio||1;
+  const dpr=Math.min(2,window.devicePixelRatio||1);
   const w=cv.clientWidth, h=cv.clientHeight||360;
   if(w<90){G=null;return;}
   cv.width=w*dpr; cv.height=h*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.clearRect(0,0,w,h);
   const padR=72, padT=8, axisH=22, plotW=w-padR;
   const mainH=h-padT-axisH, plotH=mainH*0.78, volTop=padT+mainH*0.8, volH=mainH*0.2, bottom=padT+mainH;
-  const RIGHT=4, n=Math.max(30,Math.min(110,Math.round(plotW/10)));
-  const groups=groupsFor(sel,tf,n), ms=tf*MIN, off=n-groups.length;
+  const RIGHT=4,n=Math.max(15,Math.min(180,Math.round(plotW/10/chartZoom)));
+  const all=groupsFor(sel,tf,n+100),groups=all.slice(-n),ms=tf*MIN,off=n-groups.length;
+  const indicators=enabledIndicators.size?indicatorData(all):null,offset=all.length-groups.length;
+  $('indicatorReadout').textContent='';$('oscCanvas').hidden=true;
   if(!groups.length){
     G=null;
     ctx.fillStyle='#80776a'; ctx.font='12px "JetBrains Mono", monospace'; ctx.textAlign='center'; ctx.textBaseline='middle';
@@ -874,6 +891,7 @@ function drawChart(){
 
   let hi=-Infinity, lo=Infinity;
   groups.forEach(c=>{hi=Math.max(hi,c.h);lo=Math.min(lo,c.l);});
+  if(indicators){const overlays=[];if(enabledIndicators.has('ma'))overlays.push(indicators.ma);if(enabledIndicators.has('ema'))overlays.push(indicators.ema);if(enabledIndicators.has('bb'))overlays.push(indicators.bb.upper,indicators.bb.lower,indicators.bb.mid);for(const line of overlays)for(const v of line.slice(offset)){if(Number.isFinite(v)){hi=Math.max(hi,v);lo=Math.min(lo,v);}}}
   // багтаах: позицийн SL/TP/open мөн харагдана
   state.positions.filter(p=>p.sym===sel).forEach(p=>{ hi=Math.max(hi,p.open,p.tp||p.open,p.sl||p.open); lo=Math.min(lo,p.open,p.tp||p.open,p.sl||p.open); });
   state.pending.filter(p=>p.sym===sel).forEach(p=>{ hi=Math.max(hi,p.trig); lo=Math.min(lo,p.trig); });
@@ -919,6 +937,20 @@ function drawChart(){
     }
   });
 
+  if(indicators){
+    function overlay(series,color){ctx.save();ctx.strokeStyle=color;ctx.lineWidth=1.4;ctx.beginPath();let started=false;series.slice(offset).forEach((v,i)=>{if(!Number.isFinite(v)){started=false;return;}const x=cw*(i+off)+cw/2;if(started)ctx.lineTo(x,Y(v));else{ctx.moveTo(x,Y(v));started=true;}});ctx.stroke();ctx.restore();}
+    if(enabledIndicators.has('ma'))overlay(indicators.ma,'#f3c969');
+    if(enabledIndicators.has('ema'))overlay(indicators.ema,'#4c8dff');
+    if(enabledIndicators.has('bb')){overlay(indicators.bb.upper,'#a78bfa');overlay(indicators.bb.mid,'#a78bfa');overlay(indicators.bb.lower,'#a78bfa');}
+    drawOscillators(indicators,offset,n,off);
+    const values=[];const push=(label,v,d=s.dec)=>values.push(label+' '+(v===null||v===undefined?'—':fmt(v,d)));
+    if(enabledIndicators.has('ma'))push('MA20',indicators.ma.at(-1));
+    if(enabledIndicators.has('ema'))push('EMA20',indicators.ema.at(-1));
+    if(enabledIndicators.has('bb')){push('BB дээд',indicators.bb.upper.at(-1));push('доод',indicators.bb.lower.at(-1));}
+    if(enabledIndicators.has('rsi'))push('RSI14',indicators.rsi.at(-1),1);
+    if(enabledIndicators.has('macd')){push('MACD',indicators.macd.line.at(-1));push('Signal',indicators.macd.signal.at(-1));}
+    $('indicatorReadout').textContent=values.join(' · ');
+  }
   drawDrawings(s);
 
   // одоогийн үнийн шугам
@@ -967,6 +999,16 @@ function drawChart(){
     `<div>Vol <span class="${cls}">${fmtVol(c.v)}</span></div>`;
 }
 
+function drawOscillators(data,offset,n,off){
+ const r=enabledIndicators.has('rsi'),m=enabledIndicators.has('macd'),cv=$('oscCanvas');cv.hidden=!(r||m);if(cv.hidden)return;
+ const w=cv.clientWidth,h=r&&m?180:100,dpr=window.devicePixelRatio||1;cv.style.height=h+'px';cv.width=w*dpr;cv.height=h*dpr;const c=cv.getContext('2d');c.scale(dpr,dpr);c.clearRect(0,0,w,h);const pw=Math.max(1,w-72),cw=pw/(n+4);
+ function pane(series,top,hh,lo,hi,guides,label){const Y=v=>top+hh-8-(v-lo)/(hi-lo)*(hh-20);c.font='10px monospace';c.fillStyle='#b8ad99';c.fillText(label,5,top+10);for(const val of guides){c.strokeStyle='#55493a';c.beginPath();c.moveTo(0,Y(val));c.lineTo(pw,Y(val));c.stroke();c.fillText(String(val),pw+5,Y(val));}series.forEach(([a,col,bars])=>{c.strokeStyle=c.fillStyle=col;c.beginPath();let started=false;a.slice(offset).forEach((v,i)=>{if(!Number.isFinite(v)){started=false;return;}const x=cw*(i+off)+cw/2;if(bars)c.fillRect(x-cw*.25,Math.min(Y(0),Y(v)),Math.max(1,cw*.5),Math.max(1,Math.abs(Y(0)-Y(v))));else if(started)c.lineTo(x,Y(v));else{c.moveTo(x,Y(v));started=true;}});if(!bars)c.stroke();});}
+ const hh=r&&m?h/2:h;if(r)pane([[data.rsi,'#a78bfa',false]],0,hh,0,100,[30,70],'RSI 14');
+ if(m){const arrays=[data.macd.line,data.macd.signal,data.macd.hist],max=Math.max(1e-9,...arrays.flatMap(a=>a.slice(offset).filter(Number.isFinite).map(Math.abs)));pane([[data.macd.hist,'#43c47a',true],[data.macd.line,'#4c8dff',false],[data.macd.signal,'#f3c969',false]],r?hh:0,hh,-max*1.1,max*1.1,[0],'MACD 12/26/9');}
+}
+function changeZoom(factor){chartZoom=Math.min(3,Math.max(.5,chartZoom*factor));$('zoomReset').textContent=Math.round(chartZoom*100)+'%';drawChart();}
+$('zoomIn').onclick=()=>changeZoom(1.25);$('zoomOut').onclick=()=>changeZoom(.8);$('zoomReset').onclick=()=>{chartZoom=1;changeZoom(1);};
+$('indicatorControls').addEventListener('click',e=>{const b=e.target.closest('[data-ind]');if(!b)return;const k=b.dataset.ind;if(enabledIndicators.has(k))enabledIndicators.delete(k);else enabledIndicators.add(k);b.classList.toggle('on',enabledIndicators.has(k));b.setAttribute('aria-pressed',String(enabledIndicators.has(k)));drawChart();});
 /* ---------- Drawing tools ---------- */
 function drawDrawings(s){
   const {X,Y,plotW,padR,bottom}=G;
@@ -1110,6 +1152,7 @@ function line(val,col,label,y,plotW,padR,dash){
   ctx.fillStyle=col; ctx.font='9px "JetBrains Mono"'; ctx.textAlign='left'; ctx.fillText(label, 6, gy-5);
 }
 
+$('exportHistory').onclick=()=>{if(!state.history.length)return;const blob=new Blob([csvHistory(state.history,symbolName,mode)],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ariljaa-'+mode+'-history.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 /* ---------- Tables ---------- */
 let ledgerView='open';
 function renderTable(){
@@ -1175,7 +1218,7 @@ function renderStats(){
   state.curve.forEach(v=>{ peak=Math.max(peak,v); maxDD=Math.max(maxDD,peak-v); if(peak>0)ddPct=Math.max(ddPct,(peak-v)/peak*100); });
   const c=(v)=>v>=0?'up':'down';
   box.innerHTML=`
-   <div class="stat-grid">
+   <div class="stat-grid"><div class="scard"><div class="k">Нийт цэвэр үр дүн · сүүлийн түүх</div><div class="v ${c(total)}">${money(total)}</div></div><div class="scard"><div class="k">Нийт шимтгэл</div><div class="v">${money(H.reduce((a,h)=>a+(h.fee||0),0))}</div></div><div class="scard"><div class="k">Нийт Swap</div><div class="v">${money(H.reduce((a,h)=>a+(h.swap||0),0))}</div></div><div class="scard"><div class="k">Дансны эхлэлээс өөрчлөлт</div><div class="v ${c(state.balance-state.startBalance)}">${fmt((state.balance/state.startBalance-1)*100,2)}%</div></div>
      <div class="scard"><div class="k">Нийт арилжаа</div><div class="v">${H.length}</div></div>
      <div class="scard"><div class="k">Хожих хувь</div><div class="v ${wr>=50?'up':'down'}">${fmt(wr,1)}%</div></div>
      <div class="scard"><div class="k">Profit factor</div><div class="v ${pf>=1?'up':'down'}">${pf===Infinity?'∞':fmt(pf,2)}</div></div>
@@ -1185,9 +1228,9 @@ function renderStats(){
      <div class="scard"><div class="k">Хамгийн их / бага</div><div class="v"><span class="up">+${fmt(best,0)}</span> / <span class="down">${fmt(worst,0)}</span></div></div>
      <div class="scard"><div class="k">Balance drawdown</div><div class="v down">${money(maxDD)} · ${fmt(ddPct,1)}%</div></div>
    </div>
-   <div class="eqwrap"><div class="t">Хөрөнгийн муруй (equity curve) — хаагдсан арилжаа бүрийн дараах үлдэгдэл</div><canvas id="eqCanvas"></canvas></div>
+   <div class="eqwrap"><div class="t">Үлдэгдлийн муруй (balance curve) — хаагдсан арилжаа бүрийн дараах үлдэгдэл</div><canvas id="eqCanvas"></canvas></div>
    <div style="font-family:'JetBrains Mono',monospace;font-size:.66rem;color:var(--muted);margin-top:14px;line-height:1.6">
-     ${pf>=1.5?'→ Profit factor 1.5+ бол сайн систем. ':pf>=1?'→ Profit factor 1-ээс дээш — ашигтай, гэхдээ илүү сайжруулж болно. ':'→ Profit factor 1-ээс доош — энэ систем одоогоор алдагдалтай. Юу болж байгааг тэмдэглэлээсээ хай. '}
+     ${pf>=1.5?'→ Түүхэн profit factor 1.5-аас дээш; ирээдүйн үр дүнг батлахгүй. ':pf>=1?'→ Энэ түүхэнд profit factor 1-ээс дээш. ':'→ Profit factor 1-ээс доош — энэ систем одоогоор алдагдалтай. Юу болж байгааг тэмдэглэлээсээ хай. '}
      ${wr<50&&pf>=1?'Хожих хувь чинь 50%-аас бага ч ашигтай байна — учир нь ашиг чинь алдагдлаасаа том. Энэ бол зөв R:R-ийн хүч.':''}
    </div>`;
   drawEquity();
@@ -1202,9 +1245,9 @@ function drawEquity(){
   const x=i=>padL+i/(d.length-1)*(w-padL-padR), y=v=>10+(h-24)-((v-bot)/(top-bot))*(h-24);
   // start baseline
   ctx.strokeStyle='rgba(255,255,255,.08)';ctx.setLineDash([3,3]);
-  const y0=y(START_BAL);ctx.beginPath();ctx.moveTo(padL,y0);ctx.lineTo(w-padR,y0);ctx.stroke();ctx.setLineDash([]);
+  const y0=y(state.startBalance);ctx.beginPath();ctx.moveTo(padL,y0);ctx.lineTo(w-padR,y0);ctx.stroke();ctx.setLineDash([]);
   // area + line
-  const last=d[d.length-1], col=last>=START_BAL?'#43c47a':'#e0564b';
+  const last=d[d.length-1], col=last>=state.startBalance?'#43c47a':'#e0564b';
   const grad=ctx.createLinearGradient(0,10,0,h); grad.addColorStop(0,col+'44');grad.addColorStop(1,col+'05');
   ctx.beginPath(); d.forEach((v,i)=>{i?ctx.lineTo(x(i),y(v)):ctx.moveTo(x(i),y(v));});
   ctx.lineTo(x(d.length-1),h-12);ctx.lineTo(x(0),h-12);ctx.closePath();ctx.fillStyle=grad;ctx.fill();

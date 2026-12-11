@@ -159,7 +159,7 @@ function calc(){
   const tp=entry+perUnit*2*(entry>=stop?1:-1);
   const note=document.getElementById('calcNote');
   if(perUnit<=0){note.textContent='→ Орох ба stop-loss үнэ ялгаатай байх ёстой.';}
-  else{note.textContent=`→ Буруу таасан ч зөвхөн дансныхаа ${risk}% (${fmt(riskMoney)})-ийг л алдана. 1:2 харьцаагаар take-profit ~${fmt(tp)}-д тавивал ${fmt(riskMoney*2)} ашиг хайна.`;}
+  else{note.textContent=`→ Төлөвлөсөн алдагдал ${risk}% (${fmt(riskMoney)}); gap, slippage болон шимтгэлээс бодит алдагдал их байж болно. 1:2 харьцаагаар take-profit ~${fmt(tp)}-д тавивал ${fmt(riskMoney*2)} ашиг хайна.`;}
 }
 ['acc','risk','entry','stop'].forEach(id=>document.getElementById(id).addEventListener('input',calc));
 calc();
