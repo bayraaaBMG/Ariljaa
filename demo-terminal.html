@@ -353,7 +353,8 @@ body[data-mobile-view="trade"] .ledger,body[data-mobile-view="history"] .ledger{
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 .indicator-controls,.chartZoom{display:flex;flex-wrap:wrap;gap:5px}.indicator-controls{margin-bottom:6px}.indicator-controls .btn,.chartZoom .btn{font-size:.64rem;padding:6px 8px}.indicator-readout{color:var(--cream-dim);font-size:.68rem;min-height:14px;overflow-wrap:anywhere}#oscCanvas{width:100%;height:130px;margin-top:6px}#oscCanvas[hidden]{display:none}.reportActions{display:flex;gap:8px;flex-wrap:wrap;padding:10px 16px}.reportActions .btn{font-size:.72rem}
 .alert-panel{padding:10px 16px;border-bottom:1px solid var(--line)}.alert-panel summary{cursor:pointer;color:var(--cream);font-size:.82rem}.alert-form{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.alert-form input,.alert-form select{min-width:0;max-width:100%;background:var(--ink);color:var(--cream);border:1px solid var(--line);border-radius:6px;padding:8px}.alert-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.78rem;padding:7px 0;border-bottom:1px solid var(--line)}
-.spec-details{margin:6px 0 12px;padding:8px;border:1px solid var(--line);border-radius:7px;font-size:.75rem}.spec-details summary{cursor:pointer;color:var(--amber-soft)}.spec-details .hint{margin-top:8px;line-height:1.5}</style>
+.spec-details{margin:6px 0 12px;padding:8px;border:1px solid var(--line);border-radius:7px;font-size:.75rem}.spec-details summary{cursor:pointer;color:var(--amber-soft)}.spec-details .hint{margin-top:8px;line-height:1.5}.practice-panel{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:.82rem;line-height:1.5}.practice-panel summary{cursor:pointer;color:var(--amber-soft);font-weight:700}.practice-panel p{margin:8px 0}.practice-panel #practiceList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:6px;margin:10px 0}.practice-panel #practiceList div{padding:8px;border:1px solid var(--line);border-radius:6px}.practice-panel .done{color:var(--green)}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -410,7 +411,7 @@ body[data-mobile-view="trade"] .ledger,body[data-mobile-view="history"] .ledger{
     <div class="cell"><div class="lab">Хөвөгч ашиг/алдагдал</div><div class="val" id="aFloat">$0.00</div></div>
   </div>
 
-  <div class="main">
+  <details id="practicePanel" class="practice-panel"><summary>Гүйцэтгэлээр үнэлэх дадлага · <span id="practiceScore">0/6</span></summary><p>Симуляцийн горимд дараах үйлдлийг бодитоор гүйцэтгэхэд автоматаар тэмдэглэнэ. Ашгийн хэмжээгээр үнэлэхгүй. Одоогийн данс, позиц устгахгүй. Хүсвэл түр зогсоогоод үнийн түвшнээ тооцож болно.</p><div id="practiceList"></div><button class="btn" type="button" id="practiceToggle">Дадлага эхлэх</button> <button class="btn" type="button" id="practiceReset">Зөвхөн дадлагын дүн шинэчлэх</button><p id="practiceStatus" role="status"></p></details><div class="main">
     <aside class="watch" aria-label="Market Watch"><div class="paneltitle">Market Watch<small>Хэрэгсэл · үнэ</small></div><div class="watch-head"><span class="watch-label">Symbol</span><span>Bid</span><span>Ask</span></div><div class="symtabs" id="symtabs"></div><p class="hint">Хэрэгслээ сонгоод графикаа харна. Бодит үнийн горимд хуучирсан үнэ бүдгэрнэ.</p></aside>
     <div class="chartwrap" id="chartPanel">
       <div class="chart-head">
@@ -682,8 +683,8 @@ function openTrade(dir){
   const stops=readSLTP(orderType==='pending'?trigger:(dir>0?q.bid:q.ask),dir);if(!stops)return;
   const price=orderType==='pending'?trigger:open;
   if(lots*s.contract*price/leverageOf(sel)+tradeFee(lots)+(orderType==='market'?lots*s.contract*Math.abs(open-(dir>0?q.bid:q.ask)):0)>equity()-usedMargin()){toast('Чөлөөт маржин хүрэлцэхгүй.','bad');return;}
-  if(orderType==='pending'){state.pending.push({id:state.nextId++,sym:sel,dir,lots,trig:trigger,below:trigger<open,kind,...stops,t:Date.now()});toast(kind+' @ '+fmt(trigger,s.dec),'good');}
-  else{state.positions.push({id:state.nextId++,sym:sel,dir,lots,open,...stops,swap:0,swapAt:mode==='sim'?simTime():null,t:Date.now()});toast((dir>0?'Buy':'Sell')+' '+lots+' лот @ '+fmt(open,s.dec),'good');}
+  if(orderType==='pending'){state.pending.push({id:state.nextId++,sym:sel,dir,lots,trig:trigger,below:trigger<open,kind,...stops,t:Date.now()});if(typeof practiceEvent==='function')practiceEvent({type:'pending',id:state.pending.at(-1).id});toast(kind+' @ '+fmt(trigger,s.dec),'good');}
+  else{state.positions.push({id:state.nextId++,sym:sel,dir,lots,open,...stops,swap:0,swapAt:mode==='sim'?simTime():null,t:Date.now()});if(typeof practiceEvent==='function')practiceEvent({type:'open',dir,hasStops:stops.sl!==null&&stops.tp!==null});toast((dir>0?'Buy':'Sell')+' '+lots+' лот @ '+fmt(open,s.dec),'good');}
   ['trig','sl','tp'].forEach(id=>document.getElementById(id).value='');persist();render();
 }
 function fillPending(po){
@@ -692,14 +693,14 @@ function fillPending(po){
   const open=isLimit?quoted:executionPrice(po.sym,po.dir,quoted);
   if(!freshQuote(po.sym)||!accountFresh())return false;
   if(po.lots*s.contract*open/leverageOf(po.sym)+tradeFee(po.lots)+po.lots*s.contract*Math.abs(open-(po.dir>0?q.bid:q.ask))>equity()-usedMargin()){toast('Pending захиалга: маржин хүрэлцээгүй тул цуцлав.','bad');return false;}
-  state.positions.push({id:po.id,sym:po.sym,dir:po.dir,lots:po.lots,open,sl:po.sl,tp:po.tp,swap:0,swapAt:mode==='sim'?simTime():null,t:Date.now()});toast((po.kind||'Pending')+' биеллээ @ '+fmt(open,s.dec),'good');return true;
+  state.positions.push({id:po.id,sym:po.sym,dir:po.dir,lots:po.lots,open,sl:po.sl,tp:po.tp,swap:0,swapAt:mode==='sim'?simTime():null,t:Date.now()});if(typeof practiceEvent==='function')practiceEvent({type:'fill',id:po.id});toast((po.kind||'Pending')+' биеллээ @ '+fmt(open,s.dec),'good');return true;
 }
 function checkPending(){
   if(!accountFresh())return;
   for(let i=state.pending.length-1;i>=0;i--){const po=state.pending[i];if(!freshQuote(po.sym))continue;const q=quote(po.sym),px=po.dir>0?q.ask:q.bid;if(po.below?px<=po.trig:px>=po.trig){state.pending.splice(i,1);fillPending(po);persist();}}
 }
 function cancelPending(id){ const i=state.pending.findIndex(p=>p.id===id); if(i<0)return;
-  state.pending.splice(i,1); toast('Хүлээгдэх захиалга цуцлагдлаа.'); persist(); render(); }
+  state.pending.splice(i,1); if(typeof practiceEvent==='function')practiceEvent({type:'cancel',id}); toast('Хүлээгдэх захиалга цуцлагдлаа.'); persist(); render(); }
 
 function modifyPosition(id){
   const p=state.positions.find(x=>x.id===id);if(!p||!freshQuote(p.sym)){toast('Шинэ үнэ байхгүй.','bad');return;}
@@ -709,7 +710,7 @@ function modifyPosition(id){
   const parse=(v,old)=>v.trim()===''?old:Number(v)===0?null:Number(v);
   const sl=parse(a,p.sl),tp=parse(b,p.tp);
   if(!validStops(sl,tp,p.dir,ref)){toast('SL/TP одоогийн хаалтын үнэтэй тохирохгүй.','bad');return;}
-  p.sl=sl;p.tp=tp;persist();render();toast('SL/TP шинэчлэгдлээ.','good');
+  const changed=p.sl!==sl||p.tp!==tp;p.sl=sl;p.tp=tp;if(typeof practiceEvent==='function')practiceEvent({type:'modify',changed,hasStops:sl!==null&&tp!==null});persist();render();toast('SL/TP шинэчлэгдлээ.','good');
 }
 function partialClose(id){const p=state.positions.find(x=>x.id===id);if(!p)return;const v=prompt('Хаах лот (нийт '+p.lots+'):',String(SYMS[p.sym].step));if(v!==null)closeTrade(id,false,Number(v));}
 function closeTrade(id,silent,lotsToClose,reason='Manual'){
@@ -722,7 +723,7 @@ function closeTrade(id,silent,lotsToClose,reason='Manual'){
   state.balance+=pnl;state.curve.push(state.balance);if(state.curve.length>400)state.curve.shift();
   state.history.unshift({sym:p.sym,dir:p.dir,lots,open:p.open,close,pnl,fee,swap,reason,t:Date.now()});if(state.history.length>200)state.history.pop();
   if(remain===0)state.positions.splice(i,1);else{p.lots=remain;p.swap=(p.swap||0)-swap;}
-  if(!silent)toast('Хаалаа · '+money(pnl),pnl>=0?'good':'bad');persist();render();return true;
+  if(typeof practiceEvent==='function')practiceEvent({type:'close',reason,remain});if(!silent)toast('Хаалаа · '+money(pnl),pnl>=0?'good':'bad');persist();render();return true;
 }
 function setTrailing(id){
  const p=state.positions.find(x=>x.id===id);if(!p||!freshQuote(p.sym))return;
@@ -763,6 +764,31 @@ function checkStopout(){
 const $=id=>document.getElementById(id);
 function fmt(n,d=2){ if(n==null||!Number.isFinite(Number(n)))return '—'; return Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}); }
 function money(n){ if(!Number.isFinite(n))return '—'; return (n<0?'-$':'$')+fmt(Math.abs(n),2); }
+
+
+function advancePractice(progress,event){
+ const p={passed:[...new Set((Array.isArray(progress?.passed)?progress.passed:[]).filter(x=>Number.isInteger(x)&&x>=1&&x<=6))],pending:Array.isArray(progress?.pending)?progress.pending.filter(Number.isSafeInteger):[]};
+ if(!event||event.mode!=='sim'||event.active!==true)return p;
+ const mark=n=>{if(!p.passed.includes(n))p.passed.push(n);};
+ if(event.type==='open'&&event.hasStops===true){if(event.dir===1)mark(1);if(event.dir===-1)mark(2);}
+ if(event.type==='modify'&&event.changed===true&&event.hasStops===true)mark(3);
+ if(event.type==='pending'&&Number.isSafeInteger(event.id)&&!p.pending.includes(event.id))p.pending.push(event.id);
+ if(event.type==='cancel'&&p.pending.includes(event.id)){mark(4);p.pending=p.pending.filter(x=>x!==event.id);}
+ if(event.type==='fill')p.pending=p.pending.filter(x=>x!==event.id);
+ if(event.type==='close'&&event.reason==='Manual'){if(event.remain>0)mark(5);else if(event.remain===0)mark(6);}
+ if(event.type==='reset')p.pending=[];
+ p.passed.sort((a,b)=>a-b);return p;
+}
+const practiceTasks=['SL ба TP-тэй Buy нээх','SL ба TP-тэй Sell нээх','Нээлттэй позицийн SL эсвэл TP-г бодитоор өөрчлөх (хоёул хүчинтэй)','Pending захиалга үүсгээд биелэхээс өмнө цуцлах','Позицийн зөвшөөрөгдөх лотын хэсгийг хаах','Үлдсэн позицийг гараар бүрэн хаах'];
+const practiceKey='ariljaa-execution-practice-v1';
+let practiceProgress={passed:[],pending:[]},practiceActive=false;
+try{practiceProgress=advancePractice({passed:JSON.parse(localStorage.getItem(practiceKey))?.passed},null);}catch(e){}
+function paintPractice(){const root=$('practiceList');root.replaceChildren();practiceTasks.forEach((t,i)=>{const el=document.createElement('div'),done=practiceProgress.passed.includes(i+1);el.textContent=(done?'✓ ':'○ ')+(i+1)+'. '+t;if(done)el.className='done';root.append(el);});$('practiceScore').textContent=practiceProgress.passed.length+'/6';$('practiceToggle').textContent=practiceActive?'Дадлага түр зогсоох':'Дадлага эхлэх';}
+function practiceEvent(e){try{const prev=practiceProgress.passed.length;practiceProgress=advancePractice(practiceProgress,{...e,mode,active:practiceActive});if(practiceProgress.passed.length!==prev){paintPractice();try{localStorage.setItem(practiceKey,JSON.stringify({passed:practiceProgress.passed}));$('practiceStatus').textContent=practiceProgress.passed.length===6?'6/6 үйлдэл баталгаажлаа. Энэ нь бодит арилжааны бэлэн байдлын батламж биш.':'Шинэ үйлдэл баталгаажлаа.';}catch(e){$('practiceStatus').textContent='Дүн энэ удаа хадгалагдсангүй.';}}}catch(e){}}
+$('practiceToggle').onclick=()=>{if(mode!=='sim'){$('practiceStatus').textContent='Симуляцийн горимд шилжинэ үү.';return;}practiceActive=!practiceActive;if(!practiceActive)practiceProgress.pending=[];$('practiceStatus').textContent=practiceActive?'Үйлдлээ гүйцэтгэнэ үү. Pending үүсгэх, цуцлах үйлдлийг нэг дадлагын сессэд хий.':'Дадлага түр зогссон.';paintPractice();};
+$('practiceReset').onclick=()=>{if(!confirm('Зөвхөн дадлагын үнэлгээг шинэчлэх үү? Данс, арилжааны түүх өөрчлөгдөхгүй.'))return;practiceProgress={passed:[],pending:[]};try{localStorage.removeItem(practiceKey);$('practiceStatus').textContent='Дадлагын дүн шинэчлэгдлээ.';}catch(e){$('practiceStatus').textContent='Хадгалсан дүнг арилгаж чадсангүй.';}paintPractice();};
+paintPractice();
+if(location.hash==='#practicePanel')$('practicePanel').open=true;
 
 function render(){
   checkPriceAlerts();renderPriceAlerts();
@@ -1420,6 +1446,7 @@ function updateModeUI(){
 async function setMode(m){
   if(m===mode) return;
   if(m==='real'&&navigator.onLine===false){toast('Интернэтгүй үед зөвхөн зохиомол үнийн симуляци ажиллана.','bad');return;}
+  if(m!=='sim'){practiceActive=false;practiceProgress.pending=[];paintPractice();$('practiceStatus').textContent='Өөр үнийн горимд дадлага түр зогсов.';}
   selBy[mode]=sel;
   mode=m; state=accts[m]; drawings=drawSets[m]; sel=selBy[m];historyAnchor=null;
   live=m==='real'?liveReal:liveSim;
@@ -1449,7 +1476,7 @@ function startLoop(){ clearInterval(timer); if(running&&mode==='sim') timer=setI
 $('playBtn').onclick=()=>{ if(mode==='real') return realOnly(); running=!running; $('playBtn').textContent=running?'⏸ Зогсоох':'▶ Үргэлжлүүлэх'; $('playBtn').classList.toggle('on',!running); startLoop(); };
 [...$('speeds').children].forEach(b=>b.onclick=()=>{ if(mode==='real') return realOnly(); speed=+b.dataset.s; [...$('speeds').children].forEach(x=>x.classList.toggle('on',x===b)); startLoop(); });
 $('resetBtn').onclick=async()=>{if(!confirm('Демо дансны түүх, позиц бүгд устана. Шинэчлэх үү?'))return;
-  const {startBalance,leverage,feePerLot,realism,swapLong,swapShort}=state;state=accts[mode]=freshAcct();Object.assign(state,{startBalance,leverage,feePerLot,realism,swapLong,swapShort,balance:startBalance,curve:[startBalance]});await persist();render();toast('Данс шинэчлэгдлээ','good');};
+  if(typeof practiceEvent==='function')practiceEvent({type:'reset'});const {startBalance,leverage,feePerLot,realism,swapLong,swapShort}=state;state=accts[mode]=freshAcct();Object.assign(state,{startBalance,leverage,feePerLot,realism,swapLong,swapShort,balance:startBalance,curve:[startBalance]});await persist();render();toast('Данс шинэчлэгдлээ','good');};
 $('settingsBtn').onclick=async()=>{
   if(state.positions.length||state.pending.length||state.history.length){toast('Эхлээд дансаа шинэчилнэ үү.','bad');return;}
   const b=prompt('Виртуал эхлэх хөрөнгө (100–1000000):',String(state.startBalance));if(b===null)return;
