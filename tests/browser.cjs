@@ -6,7 +6,7 @@ if(pathname==='/api/market'){res.setHeader('Content-Type','application/json');re
 if(pathname==='/api/macro'){res.setHeader('Content-Type','application/json');return res.end(JSON.stringify({fetchedAt:new Date().toISOString(),items:[{name:'Fixture CPI',actual:1,previous:0,period:'2026-01',previousPeriod:'2025-12',unit:'%',forecast:null}]}));}
 const file=path.resolve('.', '.'+ (pathname==='/'?'/index.html':pathname));
 if(!file.startsWith(process.cwd()+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.statusCode=404;return res.end();}
-res.setHeader('Content-Type',file.endsWith('.html')?'text/html; charset=utf-8':file.endsWith('.css')?'text/css':'text/plain');fs.createReadStream(file).pipe(res);
+res.setHeader('Content-Type',file.endsWith('.html')?'text/html; charset=utf-8':file.endsWith('.css')?'text/css':file.endsWith('.js')?'text/javascript; charset=utf-8':'text/plain');fs.createReadStream(file).pipe(res);
 });
 (async()=>{
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;
@@ -32,6 +32,6 @@ await page.locator('#journal').fill('Test journal');await page.locator('#save').
 await page.goto(base+'/replay.html');const csv='timestamp,open,high,low,close\n'+Array.from({length:40},(_,i)=>[1700000000000+i*60000,100,101,99,100].join(',')).join('\n');
 await page.locator('#csv').setInputFiles({name:'fixture.csv',mimeType:'text/csv',buffer:Buffer.from(csv)});await page.waitForFunction(()=>document.getElementById('quote').textContent.includes('30 / 40'));await page.locator('#sl').fill('95');await page.locator('#tp').fill('110');await page.locator('#buy').click();await page.locator('#next').click();await page.locator('#close').click();assert.ok((await page.locator('#stats').innerText()).includes('1 хаалт'));
 await page.goto(base+'/market.html');await page.getByText('Fixture CPI',{exact:true}).waitFor();await page.getByText('Fixture Fed',{exact:true}).waitFor();
-assert.deepEqual(errors,[]);console.log('Browser smoke passed: desktop, mobile, persistence, learning, replay, market fixtures');
+await page.goto(base+'/dashboard.html');await page.locator('#metrics').getByText('1/12',{exact:true}).waitFor();await page.locator('#ask').fill('маржин');await page.locator('#coachForm button').click();await page.locator('#coachAnswer').getByText('Маржин ба хөшүүрэг',{exact:true}).waitFor();await page.locator('#minutes').selectOption('15');assert.ok((await page.locator('#plan').innerText()).includes('минут'));assert.deepEqual(errors,[]);console.log('Browser smoke passed: desktop, mobile, persistence, learning, replay, market fixtures');
 }finally{if(browser)await browser.close();server.close();}
 })().catch(e=>{console.error(e);server.close();process.exitCode=1;});
