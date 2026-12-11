@@ -15,7 +15,7 @@ let browser;
 try{
 browser=await chromium.launch({headless:true});const context=await browser.newContext({viewport:{width:1440,height:900}});const errors=[];
 await context.route('**/*',r=>r.request().url().startsWith(base+'/')?r.continue():r.abort());
-await context.addInitScript(()=>localStorage.setItem('demoSeen','true'));
+await context.addInitScript(()=>{if(window===window.top&&location.origin!=='null'){try{localStorage.setItem('demoSeen','true');}catch(e){}}});
 const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
 await page.goto(base+'/demo-terminal.html');await page.locator('#symtabs button').first().waitFor();
 await page.locator('#playBtn').click();await page.locator('#vol').fill('0.10');await page.locator('#buyBtn').click();

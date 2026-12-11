@@ -1,9 +1,9 @@
 const assert=require('node:assert/strict'),fs=require('node:fs');
-const base='https://ariljaa.vercel.app',expected='1.0.0-rc.1';
+const base='https://ariljaa.vercel.app',expected=JSON.parse(fs.readFileSync('version.json','utf8')).version;
 async function request(path){return fetch(base+path,{signal:AbortSignal.timeout(15000),cache:'no-store',headers:{'User-Agent':'Ariljaa release smoke/1.0'}});}
 (async()=>{let ready=false;for(let i=0;i<12;i++){try{const r=await request('/version.json?release='+expected);if(r.ok&&(await r.json()).version===expected){ready=true;break;}}catch(e){console.log('Deployment probe:',e.message);}if(i<11)await new Promise(r=>setTimeout(r,10000));}assert.ok(ready,'Expected release not reachable on production');
 const xml=fs.readFileSync('sitemap.xml','utf8'),urls=[...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1].slice(base.length));let count=0;
 for(let i=0;i<urls.length;i+=4){await Promise.all(urls.slice(i,i+4).map(async p=>{const r=await request(p);assert.equal(r.status,200,p);const html=await r.text();assert.ok(/<title>.+<\/title>/i.test(html),p);assert.ok(r.headers.get('x-content-type-options')?.toLowerCase()==='nosniff',p+' nosniff');assert.ok(r.headers.get('content-security-policy')?.includes("frame-ancestors 'none'"),p+' CSP');count++;}));}
-for(const p of ['/sitemap.xml','/robots.txt','/manifest.webmanifest','/sw.js','/icons/icon-192.png','/icons/icon-512.png']){const r=await request(p);assert.equal(r.status,200,p);await r.arrayBuffer();count++;}
+for(const p of ['/sitemap.xml','/robots.txt','/manifest.webmanifest','/sw.js','/icons/icon-192.png','/icons/icon-512.png','/dashboard.html']){const r=await request(p);assert.equal(r.status,200,p);await r.arrayBuffer();count++;}
 for(const p of ['/api/market','/api/macro']){try{const r=await request(p),d=await r.json();if(!r.ok||p.endsWith('market')&&(!d.fed?.ok||!d.bls?.ok))console.warn('Upstream unavailable:',p,r.status);else{assert.ok(p.endsWith('market')?d.fed&&d.bls:Array.isArray(d.items),p);console.log('API reachable:',p);}}catch(e){console.warn('API probe:',p,e.message);}}
 console.log('Production: '+count+' routes verified. External providers reported separately.');})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -15,7 +15,7 @@ jobs:
         with:
           node-version: '22'
       - name: Unit and static tests
-        run: for f in tests/*.cjs; do if [ "$f" != "tests/browser.cjs" ] && [ "$f" != "tests/responsive.cjs" ] && [ "$f" != "tests/production.cjs" ]; then node "$f" || exit 1; fi; done
+        run: for f in tests/*.cjs; do if [ "$f" != "tests/browser.cjs" ] && [ "$f" != "tests/responsive.cjs" ] && [ "$f" != "tests/production.cjs" ] && [ "$f" != "tests/live-providers.cjs" ] && [ "$f" != "tests/lighthouse.cjs" ]; then node "$f" || exit 1; fi; done
       - name: Install browser test dependency
         run: npm install --no-save --no-package-lock playwright@1.58.2
       - name: Install Chromium
@@ -36,3 +36,29 @@ jobs:
           node-version: '22'
       - name: Production routes and security headers
         run: node tests/production.cjs
+  diagnostics:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install diagnostics dependencies
+        run: npm install --no-save --no-package-lock playwright@1.58.2 lighthouse@12.8.2
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Live data provider probes
+        run: node tests/live-providers.cjs
+      - name: Lighthouse mobile measurement
+        run: node tests/lighthouse.cjs
+      - name: Upload diagnostic reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ariljaa-release-diagnostics
+          path: release-reports/
+          if-no-files-found: warn
+          retention-days: 7
