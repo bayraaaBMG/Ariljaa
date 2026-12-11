@@ -1,0 +1,37 @@
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict'),http=require('node:http'),fs=require('node:fs'),path=require('node:path');
+const server=http.createServer((req,res)=>{
+const pathname=new URL(req.url,'http://localhost').pathname;
+if(pathname==='/api/market'){res.setHeader('Content-Type','application/json');return res.end(JSON.stringify({fetchedAt:new Date().toISOString(),fed:{ok:true,items:[{title:'Fixture Fed',date:Date.now(),url:'https://www.federalreserve.gov/'}]},bls:{ok:true,items:[]}}));}
+if(pathname==='/api/macro'){res.setHeader('Content-Type','application/json');return res.end(JSON.stringify({fetchedAt:new Date().toISOString(),items:[{name:'Fixture CPI',actual:1,previous:0,period:'2026-01',previousPeriod:'2025-12',unit:'%',forecast:null}]}));}
+const file=path.resolve('.', '.'+ (pathname==='/'?'/index.html':pathname));
+if(!file.startsWith(process.cwd()+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.statusCode=404;return res.end();}
+res.setHeader('Content-Type',file.endsWith('.html')?'text/html; charset=utf-8':file.endsWith('.css')?'text/css':'text/plain');fs.createReadStream(file).pipe(res);
+});
+(async()=>{
+await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;
+let browser;
+try{
+browser=await chromium.launch({headless:true});const context=await browser.newContext({viewport:{width:1440,height:900}});const errors=[];
+await context.route('**/*',r=>r.request().url().startsWith(base+'/')?r.continue():r.abort());
+await context.addInitScript(()=>localStorage.setItem('demoSeen','true'));
+const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
+await page.goto(base+'/demo-terminal.html');await page.locator('#symtabs button').first().waitFor();
+await page.locator('#playBtn').click();await page.locator('#vol').fill('0.10');await page.locator('#buyBtn').click();
+await page.waitForFunction(()=>document.getElementById('openCount').textContent==='1');
+await page.waitForFunction(()=>JSON.parse(localStorage.getItem('demoAcct')).positions.length===1);
+await page.reload();await page.waitForFunction(()=>document.getElementById('openCount').textContent==='1');await page.locator('#playBtn').click();
+await page.locator('#tbl button.closebtn').first().click();await page.waitForFunction(()=>document.getElementById('openCount').textContent==='0');
+await page.locator('[data-v="hist"]').click();assert.ok((await page.locator('#tbl').innerText()).includes('Manual'));
+await page.setViewportSize({width:390,height:844});await page.locator('[data-view="quotes"]').click();assert.equal(await page.locator('.watch').isVisible(),true);assert.equal(await page.locator('#chartPanel').isVisible(),false);
+await page.locator('#symtabs button').first().click();assert.equal(await page.locator('#chartPanel').isVisible(),true);
+await page.locator('[data-view="order"]').click();assert.equal(await page.locator('#orderPanel').isVisible(),true);
+await page.locator('[data-view="trade"]').click();assert.equal(await page.locator('#ledgerPanel').isVisible(),true);
+await page.goto(base+'/learning.html');await page.locator('#lessons article').first().locator('button').nth(1).click();assert.ok((await page.locator('#progress').innerText()).includes('1/12'));await page.reload();assert.ok((await page.locator('#progress').innerText()).includes('1/12'));
+await page.locator('#journal').fill('Test journal');await page.locator('#save').click();await page.reload();assert.equal(await page.locator('#journal').inputValue(),'Test journal');
+await page.goto(base+'/replay.html');const csv='timestamp,open,high,low,close\n'+Array.from({length:40},(_,i)=>[1700000000000+i*60000,100,101,99,100].join(',')).join('\n');
+await page.locator('#csv').setInputFiles({name:'fixture.csv',mimeType:'text/csv',buffer:Buffer.from(csv)});await page.waitForFunction(()=>document.getElementById('quote').textContent.includes('30 / 40'));await page.locator('#sl').fill('95');await page.locator('#tp').fill('110');await page.locator('#buy').click();await page.locator('#next').click();await page.locator('#close').click();assert.ok((await page.locator('#stats').innerText()).includes('1 хаалт'));
+await page.goto(base+'/market.html');await page.getByText('Fixture CPI',{exact:true}).waitFor();await page.getByText('Fixture Fed',{exact:true}).waitFor();
+assert.deepEqual(errors,[]);console.log('Browser smoke passed: desktop, mobile, persistence, learning, replay, market fixtures');
+}finally{if(browser)await browser.close();server.close();}
+})().catch(e=>{console.error(e);server.close();process.exitCode=1;});
