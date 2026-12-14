@@ -1,15 +1,26 @@
 'use strict';
-(()=>{let installPrompt=null;const install=document.getElementById('installApp'),status=document.getElementById('pwaStatus'),update=document.getElementById('updateApp');let registration=null;
-function message(s){if(status)status.textContent=s;}
-function online(){if(!navigator.onLine)message('Офлайн · хадгалсан хичээл, демо симуляци, CSV Replay, Backtest ашиглаж болно. Бодит үнэ, мэдээ ажиллахгүй.');else if(navigator.serviceWorker?.controller)message('Сургалтын офлайн багц бэлэн · бодит үнэ, мэдээ интернэт шаарддаг.');else message('Офлайн багц бэлтгэж байна…');}
-window.addEventListener('online',online);window.addEventListener('offline',online);
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;if(install)install.hidden=false;});
-if(install)install.onclick=async()=>{if(!installPrompt)return;try{await installPrompt.prompt();await installPrompt.userChoice;}catch(_){}installPrompt=null;install.hidden=true;};
-window.addEventListener('appinstalled',()=>{if(install)install.hidden=true;message('Апп суулгагдлаа.');});
-if(!('serviceWorker' in navigator)){message('Энэ браузер офлайн багц дэмжихгүй.');return;}
-let reload=false;
-navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reload)location.reload();else online();});
-function showUpdate(){if(update)update.hidden=false;message('Шинэ сургалтын хувилбар бэлэн.');}
+function platform(ua='',name='',touch=0){if(/iPhone|iPad|iPod/i.test(ua)||/Mac/i.test(name)&&touch>1)return 'ios';if(/Android/i.test(ua))return 'android';if(/CrOS/i.test(ua))return 'chromeos';if(/Mac/i.test(name+' '+ua))return 'mac';if(/Win/i.test(name+' '+ua))return 'windows';if(/Linux/i.test(name+' '+ua))return 'linux';return 'other';}
+const guidance={"ios":"Safari → Share → Add to Home Screen → Open as Web App (харагдвал идэвхжүүл) → Add.","android":"Chrome → ⋮ → Install app эсвэл Add to Home screen → Install. Samsung Internet-д цэснээс Add page to → Home screen.","mac":"Safari (macOS Sonoma ба түүнээс хойш) → File → Add to Dock. Chrome/Edge дээр хаягийн мөр эсвэл цэсний Install app.","windows":"Chrome: цэс → Cast, save and share → Install page as app (эсвэл хаягийн мөрний Install). Edge: ⋯ → Apps → Install this site as an app.","linux":"Chrome эсвэл Chromium → хаягийн мөрний Install / цэсний Install page as app.","chromeos":"Chrome → хаягийн мөрний Install дүрс эсвэл цэсний Install page as app.","other":"Chrome, Edge эсвэл Safari-ийн шинэ хувилбараар нээнэ үү. Браузер дэмжихгүй бол вэбээр ашиглана."};
+(function(){
+if(typeof module==='object'&&module.exports){module.exports={platform,guidance};return;}
+let promptEvent=null,registration=null,reload=false,installed=false,busy=false;
+const $=id=>document.getElementById(id),install=$('installApp'),status=$('pwaStatus'),update=$('updateApp'),hint=$('deviceGuide'),state=$('installState'),copy=$('copyAppLink');
+const mode=window.matchMedia('(display-mode: standalone)'),device=platform(navigator.userAgent,navigator.platform,navigator.maxTouchPoints||0);
+const isStandalone=()=>mode.matches||navigator.standalone===true||window.matchMedia('(display-mode: window-controls-overlay)').matches;
+const say=s=>{if(state)state.textContent=s;};
+function refresh(){if(hint)hint.textContent=guidance[device];if(install){install.hidden=isStandalone()||installed;install.disabled=busy;install.textContent=promptEvent?'Апп суулгах':'Суулгах заавар харах';}if(isStandalone()||installed)say('Ariljaa апп горимд ажиллаж байна.');else if(promptEvent)say('Энэ браузерт шууд суулгах боломжтой.');}
+function network(){if(!status)return;if(registration?.waiting&&navigator.serviceWorker?.controller){status.textContent='Шинэ хувилбар бэлэн. Хийж буй ажлаа хадгалаад шинэчилнэ үү.';return;}status.textContent=navigator.onLine===false?'Офлайн · хадгалсан сургалт, симуляци, CSV Replay, Backtest ашиглаж болно. Бодит үнэ, мэдээ ажиллахгүй.':navigator.serviceWorker?.controller?'Офлайн багц бэлэн. Бодит үнэ, мэдээ интернэт шаарддаг.':'Офлайн багц бэлтгэж байна…';}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEvent=e;refresh();});
+window.addEventListener('appinstalled',()=>{installed=true;promptEvent=null;refresh();});
+if(mode.addEventListener)mode.addEventListener('change',refresh);
+window.addEventListener('online',network);window.addEventListener('offline',network);
+if(install)install.onclick=async()=>{if(busy)return;if(!promptEvent){if(location.pathname!=='/install.html'){location.href='/install.html';return;}const d=$('deviceInstructions');if(d){d.open=true;d.scrollIntoView({block:'nearest'});}say('Доорх төхөөрөмжийн заавраар суулгана уу.');return;}const e=promptEvent;promptEvent=null;busy=true;refresh();try{await e.prompt();const choice=await e.userChoice;say(choice?.outcome==='accepted'?'Суулгах хүсэлтийг зөвшөөрлөө. Аппын дүрсээ төхөөрөмжөөс шалгана уу.':'Суулгалтыг цуцаллаа. Цэснээс дахин суулгаж болно.');}catch(_){say('Шууд суулгах боломжгүй. Төхөөрөмжийн зааврыг ашиглана уу.');}finally{busy=false;refresh();}};
+if(copy)copy.onclick=async()=>{try{await navigator.clipboard.writeText('https://ariljaa.vercel.app/install.html');say('Суулгах холбоос хуулагдлаа.');}catch(_){const field=$('installUrl');if(field){field.focus();field.select();}say('Холбоосыг гараар хуулна уу.');}};
+if(/FBAN|FBAV|Instagram|Messenger/i.test(navigator.userAgent))say('Апп доторх браузер суулгахыг хориглож болно. Холбоосыг Chrome эсвэл Safari-д нээнэ үү.');
+refresh();
+if(!('serviceWorker' in navigator)){if(status)status.textContent='Энэ браузер офлайн багц дэмжихгүй. Онлайн ашиглаж болно.';return;}
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reload)location.reload();else network();});
+function showUpdate(){if(update)update.hidden=false;network();}
 if(update)update.onclick=()=>{if(registration?.waiting){reload=true;registration.waiting.postMessage({type:'ACTIVATE_UPDATE'});}};
-navigator.serviceWorker.register('/sw.js').then(reg=>{registration=reg;if(reg.waiting&&navigator.serviceWorker.controller)showUpdate();reg.addEventListener('updatefound',()=>{const w=reg.installing;if(w)w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)showUpdate();if(w.state==='redundant')message('Офлайн багц шинэчлэгдсэнгүй. Интернэттэй үед дахин нээнэ үү.');});});online();}).catch(()=>message('Офлайн багц суулгахад алдаа гарлаа. Онлайн сургалт хэвийн ажиллана.'));
+navigator.serviceWorker.register('/sw.js').then(reg=>{registration=reg;if(reg.waiting&&navigator.serviceWorker.controller)showUpdate();reg.addEventListener('updatefound',()=>{const w=reg.installing;if(w)w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)showUpdate();if(w.state==='redundant'&&status)status.textContent='Офлайн багц шинэчлэгдсэнгүй. Интернэттэй үед дахин нээнэ үү.';});});network();}).catch(()=>{if(status)status.textContent='Офлайн багц бэлтгэгдсэнгүй. Онлайн ашиглаж болно.';});
 })();

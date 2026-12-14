@@ -35,6 +35,24 @@
     {
       "name": "Демо терминал",
       "url": "/demo-terminal.html"
+    },
+    {
+      "name": "Апп суулгах",
+      "url": "/install.html",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
+  ],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "categories": [
+    "education",
+    "finance"
   ]
 }
