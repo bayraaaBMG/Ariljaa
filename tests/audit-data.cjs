@@ -1,0 +1,12 @@
+const assert=require('node:assert/strict'),{snapshot,parseBackup,restore}=require('../backup.js'),{appendClosed}=require('../journal-engine.js');
+const map=new Map(),s={getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)};
+const learning={passed:{0:true},tasks:{},journal:'Тэмдэглэл'};
+s.setItem('ariljaa-learning-v1',JSON.stringify(learning));s.setItem('unrelated','private');
+s.setItem('ariljaa-study-minutes','15');const snap=snapshot(s);assert.equal(snap.data.unrelated,undefined);
+const values=parseBackup(JSON.stringify(snap));s.removeItem('ariljaa-learning-v1');assert.equal(restore(s,values),2);assert.deepEqual(JSON.parse(s.getItem('ariljaa-learning-v1')),learning);
+assert.throws(()=>parseBackup('{"app":"ariljaa","version":1,"data":{"unrelated":true}}'));
+assert.throws(()=>parseBackup('{"app":"ariljaa","version":1,"data":{"ariljaa-learning-v1":{"passed":{"__proto__":{}},"tasks":{},"journal":""}}}'));
+assert.throws(()=>parseBackup('bad JSON'));
+const rollback={...s,setItem(k,v){if(k==='ariljaa-study-minutes')throw Error('quota');s.setItem(k,v);}};assert.throws(()=>restore(rollback,{'ariljaa-learning-v1':'{}','ariljaa-study-minutes':'30'}));assert.deepEqual(JSON.parse(s.getItem('ariljaa-learning-v1')),learning);
+const h={sym:'EURUSD',dir:1,lots:.1,open:1.1,close:1.2,pnl:10,t:Date.now()};assert.equal(appendClosed(s,[h],'sim'),true);assert.equal(appendClosed(s,[h],'sim'),false);assert.equal(appendClosed(s,[h,h],'sim'),true);const rows=JSON.parse(s.getItem('ariljaa-journal-v1'));assert.equal(rows.length,2);assert.equal(rows[0].source,'sim');assert.equal(rows[0].pnl,10);
+console.log('Backup whitelist, roundtrip, malformed input, rollback, journal automatic append and duplicates: PASS');

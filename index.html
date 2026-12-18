@@ -16,8 +16,8 @@
 <meta name="twitter:card" content="summary"><meta property="og:image" content="https://ariljaa.vercel.app/icons/icon-512.png">
 <link rel="stylesheet" href="style.css">
 
-<style>.workflow-nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin-top:24px;text-align:left}.workflow-nav section{border:1px solid #65594a;border-radius:12px;padding:16px;background:#1c1813}.workflow-nav h2{font:700 1.05rem 'Segoe UI',sans-serif;color:#e0a526;margin:0 0 8px}.workflow-nav p{font-size:.84rem;margin:0 0 10px;color:#c5bba9}.workflow-nav a{display:block;padding:8px 0;border-top:1px solid #393128;color:#ede4d3;font-size:.88rem;text-decoration:none}.workflow-nav a:hover,.workflow-nav a:focus-visible{color:#f3c969;text-decoration:underline}</style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#1c1813"><link rel="apple-touch-icon" href="/icons/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Ariljaa"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="stylesheet" href="/pwa.css"></head>
-<body>
+<style>.workflow-nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin-top:24px;text-align:left}.workflow-nav section{border:1px solid #65594a;border-radius:12px;padding:16px;background:#1c1813}.workflow-nav h2{font:700 1.05rem 'Segoe UI',sans-serif;color:#e0a526;margin:0 0 8px}.workflow-nav p{font-size:.84rem;margin:0 0 10px;color:#c5bba9}.workflow-nav a{display:block;padding:8px 0;border-top:1px solid #393128;color:#ede4d3;font-size:.88rem;text-decoration:none}.workflow-nav a:hover,.workflow-nav a:focus-visible{color:#f3c969;text-decoration:underline}</style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#1c1813"><link rel="apple-touch-icon" href="/icons/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Ariljaa"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="stylesheet" href="/pwa.css"><link rel="stylesheet" href="/site.css"><script src="/site.js" defer></script><script src="/backup.js" defer></script></head>
+<body class="has-ticker"><nav class="site-nav" aria-label="Үндсэн цэс"><div class="site-nav-inner"><a class="site-brand" href="/"><img alt="" src="/icons/icon-192.png">Арилжаачны Дэвтэр</a><div class="site-links"><a href="/learning.html">Сурах</a><a href="/demo-terminal.html">Дадлага</a><a href="/exam.html">Шалгалт</a><a href="/dashboard.html">Миний ахиц</a><details class="site-more"><summary>Бусад</summary><div class="site-menu"><a href="/index.html">Нүүр</a><a href="/learning.html">12 бүлэг</a><a href="/practical.html">Практик шалгалт</a><a href="/replay.html">Түүхээр дадлагажих</a><a href="/backtest.html">Стратеги шалгах</a><a href="/journal.html">Тэмдэглэл</a><a href="/market.html">Мэдээ, календарь</a><a href="/charts.html">Зах зээлийн график</a><a href="/mt-guide.html">MT4/MT5 заавар</a><a href="/backup.html">Нөөц, сэргээх</a><a href="/install.html">Апп суулгах</a><a href="/faq.html">Түгээмэл асуулт</a><a href="https://github.com/bayraaaBMG/Ariljaa/issues/new" target="_blank" rel="noopener noreferrer">Санал хүсэлт (GitHub)</a></div></details></div></div></nav>
 
 <div class="progress-bar" id="progressBar"></div>
 <button type="button" class="totop" id="toTop" aria-label="Дээш гүйлгэх">↑</button>
@@ -43,15 +43,15 @@
     <p class="lede">Туршлагатай трейдер шинэхэн хүнд хэлэх ёстой бүх зүйл. <b>Амжилтын түүх биш</b> — дийлэнх нь хийдэг алдаанууд, тэднээс яаж зайлсхийх тухай.</p>
     <div class="stats-row">
       <div class="stat"><div class="num">74–89%</div><div class="lab">ЕХ-ны жижиглэнгийн CFD данс алдагдалтай (2018)<sup>1</sup></div></div>
-      <div class="stat"><div class="num">&lt;1%</div><div class="lab">Тайванийн судалгаанд зардлын дараах ашиг тогтвортой таамаглагдсан өдрийн трейдерүүд<sup>2</sup></div></div>
+      <div class="stat"><div class="num">&lt;1%</div><div class="lab">Тайванийн судалгаанд шимтгэлийн дараа тогтвортой ашиг олсон өдрийн арилжаачид<sup>2</sup></div></div>
       <div class="stat"><div class="num amber">12</div><div class="lab amber">бүлэг · Шударга сургалт, алхам алхмаар</div></div>
     </div>
     <p class="stats-src"><sup>1</sup> ESMA (2018): жижиглэнгийн CFD дансны 74–89% алдагдалтай; зохицуулалттай брокеруудын заавал нийтэлдэг эрсдэлийн мэдэгдэл. <sup>2</sup> Barber, Lee, Liu &amp; Odean — Тайванийн өдрийн арилжаачдын судалгаа. <a href="faq.html#stats">Дэлгэрэнгүй →</a></p>
-    <section class="install-card" aria-label="Апп суулгах"><b>Ariljaa апп · Үнэгүй</b><p id="installState" role="status">Төхөөрөмждөө суулгах боломжийг шалгана уу.</p><button type="button" id="installApp">Апп суулгах</button> <a href="/install.html">Бүх төхөөрөмжийн заавар →</a><p id="deviceGuide">Chrome, Edge, Safari-ийн цэснээс апп болгон суулгана.</p><p id="pwaStatus" role="status">Офлайн багц бэлтгэж байна…</p><button type="button" id="updateApp" hidden>Шинэ хувилбар ачаалах</button></section><div class="hero-cta"><a href="learning.html" class="primary">Сургалтаа эхлэх →</a><a href="demo-terminal.html">Демо терминал →</a><a href="dashboard.html">Миний ахиц →</a></div>
+    <div class="hero-cta"><a href="learning.html" class="primary">Сургалтаа эхлэх →</a><a href="demo-terminal.html">Демо терминал →</a><a href="dashboard.html">Миний ахиц →</a></div><section class="install-card" aria-label="Апп суулгах"><b>Ariljaa апп · Үнэгүй</b><p id="installState" role="status">Төхөөрөмждөө суулгах боломжийг шалгана уу.</p><button type="button" id="installApp">Апп суулгах</button> <a href="/install.html">Бүх төхөөрөмжийн заавар →</a><p id="deviceGuide">Chrome, Edge, Safari-ийн цэснээс апп болгон суулгана.</p><p id="pwaStatus" role="status" hidden></p><button type="button" id="updateApp" hidden>Шинэ хувилбар ачаалах</button></section>
 <nav class="workflow-nav" aria-label="Үндсэн үйлчилгээ">
-<section><h2>01 · Сурах</h2><p>Мэдлэгээ шат дараатай бататга.</p><a href="learning.html">12 бүлэг, сургалтын замнал</a><a href="exam.html">Онолын шалгалт</a><a href="practical.html">Практик шалгалт</a><a href="faq.html">Түгээмэл асуулт</a></section>
-<section><h2>02 · Дадлага хийх</h2><p>Бодит мөнгө эрсдэлд оруулахгүй.</p><a href="demo-terminal.html">Демо терминал</a><a href="demo-terminal.html#practicePanel">Автомат дадлагын шалгалт</a><a href="c07.html">Эрсдэлийн тооцоолуур</a><a href="replay.html">Market Replay</a><a href="backtest.html">Backtest Pro</a><a href="journal.html">Trading Journal</a><a href="mt-guide.html">MT4/MT5 заавар</a></section>
-<section><h2>03 · Зах зээл судлах</h2><p>Ханш, мэдээний эх сурвалжийг ялгаж сур.</p><a href="charts.html">Forex / Алт график</a><a href="market.html">Эдийн засгийн календарь</a><a href="dashboard.html">Миний Dashboard, багш</a></section>
+<section><h2>Сурах</h2><p>Мэдлэгээ шат дараатай бататга.</p><a href="learning.html">12 бүлэг, сургалтын замнал</a><a href="exam.html">Онолын шалгалт</a><a href="practical.html">Практик шалгалт</a><a href="faq.html">Түгээмэл асуулт</a></section>
+<section><h2>Дадлага хийх</h2><p>Бодит мөнгө эрсдэлд оруулахгүй.</p><a href="demo-terminal.html">Демо терминал</a><a href="demo-terminal.html#practicePanel">Автомат дадлагын шалгалт</a><a href="c07.html">Эрсдэлийн тооцоолуур</a><a href="replay.html">Түүхээр дадлагажих</a><a href="backtest.html">Стратеги шалгах</a><a href="journal.html">Тэмдэглэл</a><a href="mt-guide.html">MT4/MT5 заавар</a></section>
+<section><h2>Зах зээл судлах</h2><p>Ханш, мэдээний эх сурвалжийг ялгаж сур.</p><a href="charts.html">Forex / Алт график</a><a href="market.html">Эдийн засгийн календарь</a><a href="dashboard.html">Миний самбар, багш</a></section>
 </nav>
   </div>
 </div>
@@ -61,7 +61,7 @@
     <a class="chap-card" href="c01.html" data-num="01">
       <span class="num">Бүлэг 01</span>
       <h3>Эхлээд бодит байдлыг хэлье</h3>
-      <span class="sub">Reality check</span>
+      <span class="sub">Бодит байдал</span>
     </a>
     <a class="chap-card" href="c02.html" data-num="02">
       <span class="num">Бүлэг 02</span>
@@ -71,12 +71,12 @@
     <a class="chap-card" href="c03.html" data-num="03">
       <span class="num">Бүлэг 03</span>
       <h3>Ямар зах зээлүүд байдаг вэ</h3>
-      <span class="sub">Markets</span>
+      <span class="sub">Зах зээл</span>
     </a>
     <a class="chap-card" href="c04.html" data-num="04">
       <span class="num">Бүлэг 04</span>
       <h3>Заавал мэдэх үндсэн ойлголтууд</h3>
-      <span class="sub">The vocabulary</span>
+      <span class="sub">Үндсэн нэр томьёо</span>
     </a>
     <a class="chap-card" href="c05.html" data-num="05">
       <span class="num">Бүлэг 05</span>

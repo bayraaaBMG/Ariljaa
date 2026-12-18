@@ -355,8 +355,8 @@ body[data-mobile-view="trade"] .ledger,body[data-mobile-view="history"] .ledger{
 .alert-panel{padding:10px 16px;border-bottom:1px solid var(--line)}.alert-panel summary{cursor:pointer;color:var(--cream);font-size:.82rem}.alert-form{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.alert-form input,.alert-form select{min-width:0;max-width:100%;background:var(--ink);color:var(--cream);border:1px solid var(--line);border-radius:6px;padding:8px}.alert-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.78rem;padding:7px 0;border-bottom:1px solid var(--line)}
 .spec-details{margin:6px 0 12px;padding:8px;border:1px solid var(--line);border-radius:7px;font-size:.75rem}.spec-details summary{cursor:pointer;color:var(--amber-soft)}.spec-details .hint{margin-top:8px;line-height:1.5}.practice-panel{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:.82rem;line-height:1.5}.practice-panel summary{cursor:pointer;color:var(--amber-soft);font-weight:700}.practice-panel p{margin:8px 0}.practice-panel #practiceList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:6px;margin:10px 0}.practice-panel #practiceList div{padding:8px;border:1px solid var(--line);border-radius:6px}.practice-panel .done{color:var(--green)}
 </style>
-</head>
-<body>
+<link rel="stylesheet" href="/site.css"><script src="/site.js" defer></script><script src="/backup.js" defer></script></head>
+<body class="terminal-page"><nav class="site-nav" aria-label="Үндсэн цэс"><div class="site-nav-inner"><a class="site-brand" href="/"><img alt="" src="/icons/icon-192.png">Арилжаачны Дэвтэр</a><div class="site-links"><a href="/learning.html">Сурах</a><a href="/demo-terminal.html" aria-current="page">Дадлага</a><a href="/exam.html">Шалгалт</a><a href="/dashboard.html">Миний ахиц</a><details class="site-more"><summary>Бусад</summary><div class="site-menu"><a href="/index.html">Нүүр</a><a href="/learning.html">12 бүлэг</a><a href="/practical.html">Практик шалгалт</a><a href="/replay.html">Түүхээр дадлагажих</a><a href="/backtest.html">Стратеги шалгах</a><a href="/journal.html">Тэмдэглэл</a><a href="/market.html">Мэдээ, календарь</a><a href="/charts.html">Зах зээлийн график</a><a href="/mt-guide.html">MT4/MT5 заавар</a><a href="/backup.html">Нөөц, сэргээх</a><a href="/install.html">Апп суулгах</a><a href="/faq.html">Түгээмэл асуулт</a><a href="https://github.com/bayraaaBMG/Ariljaa/issues/new" target="_blank" rel="noopener noreferrer">Санал хүсэлт (GitHub)</a></div></details></div></div></nav>
 <div class="wrap">
 
   <div class="topbar">
@@ -376,7 +376,7 @@ body[data-mobile-view="trade"] .ledger,body[data-mobile-view="history"] .ledger{
       </div>
     </div>
     <div class="controls">
-      <a class="btn" href="index.html" id="guideBtn" title="Сургалтын 12 бүлэг">📖 Гарын авлага</a><a class="btn" href="market.html">Мэдээ, календарь</a><a class="btn" href="charts.html">Forex / Алт график</a><a class="btn" href="replay.html">Replay</a><a class="btn" href="learning.html">Сургалт</a>
+
       <button class="btn" id="playBtn">⏸ Зогсоох</button>
       <div class="speeds" id="speeds">
         <button data-s="1" class="on">1×</button>
@@ -388,7 +388,7 @@ body[data-mobile-view="trade"] .ledger,body[data-mobile-view="history"] .ledger{
       <span class="btn" id="sessionTimer" title="Сессийн хугацаа">⏱ 00:00</span>
     </div>
   </div>
-  <div class="modebar">
+  <aside class="backup-notice" aria-label="Өгөгдөл хамгаалалт"><strong>Ахиц зөвхөн энэ браузерт хадгалагдана.</strong> Утас солих, браузерын өгөгдөл цэвэрлэхээс өмнө нөөцөө татна уу.<div class="backup-actions"><button type="button" data-backup-download>Бүх ахицын нөөц татах</button><a href="/backup.html">Нөөц сэргээх</a></div></aside><div class="modebar">
     <div class="modetoggle" id="modeToggle" role="group" aria-label="Үнийн горим">
       <button data-mode="sim" class="on">◎ Симуляци</button>
       <button data-mode="real">● Binance үнэ</button>
@@ -473,8 +473,8 @@ body[data-mobile-view="trade"] .ledger,body[data-mobile-view="history"] .ledger{
       </div>
 
       <div class="sltp">
-        <div class="fld"><label for="sl">Stop Loss</label><input id="sl" type="number" placeholder="заавал биш"></div>
-        <div class="fld"><label for="tp">Take Profit</label><input id="tp" type="number" placeholder="заавал биш"></div>
+        <div class="fld"><label for="sl">Stop Loss</label><input id="sl" type="number" placeholder="—"></div>
+        <div class="fld"><label for="tp">Take Profit</label><input id="tp" type="number" placeholder="—"></div>
       </div>
 
       <div class="risksize">
@@ -508,7 +508,7 @@ body[data-mobile-view="trade"] .ledger,body[data-mobile-view="history"] .ledger{
       <button type="button" class="ltab" data-v="hist" aria-pressed="false">History · Түүх</button>
       <button type="button" class="ltab" data-v="stats" aria-pressed="false">Statistics · Үр дүн</button>
     </div>
-    <div class="alert-panel"><details id="alertDetails"><summary>Үнийн дохиолол · Price Alerts (<span id="alertCount">0</span>)</summary><p class="hint">Сонгосон хэрэгслийн mid үнэ хүрэхэд нэг удаа энэ хуудсанд мэдэгдэнэ. Хуудас хаалттай, өөр горимд эсвэл үнэ хуучирсан үед ажиллахгүй. Худалдах/авах дохио биш.</p><div class="alert-form"><select id="alertSide" aria-label="Дохиоллын нөхцөл"><option value="above">Үнэ хүрэх буюу дээш</option><option value="below">Үнэ хүрэх буюу доош</option></select><input id="alertPrice" type="number" min="0" step="any" placeholder="Зорилтот үнэ" aria-label="Дохиоллын үнэ"><button class="btn" id="addAlert" type="button">Дохиолол нэмэх</button></div><div id="alertList"></div></details></div><div class="reportActions"><button type="button" class="btn" id="exportHistory">CSV · Арилжааны тайлан</button><a class="btn" href="journal.html">Trading Journal</a><span class="hint">Сүүлийн 200 хаалтын түүх</span></div><div class="tablewrap" id="tblBox">
+    <div class="alert-panel"><details id="alertDetails"><summary>Үнийн дохиолол · Price Alerts (<span id="alertCount">0</span>)</summary><p class="hint">Сонгосон хэрэгслийн mid үнэ хүрэхэд нэг удаа энэ хуудсанд мэдэгдэнэ. Хуудас хаалттай, өөр горимд эсвэл үнэ хуучирсан үед ажиллахгүй. Худалдах/авах дохио биш.</p><div class="alert-form"><select id="alertSide" aria-label="Дохиоллын нөхцөл"><option value="above">Үнэ хүрэх буюу дээш</option><option value="below">Үнэ хүрэх буюу доош</option></select><input id="alertPrice" type="number" min="0" step="any" placeholder="Зорилтот үнэ" aria-label="Дохиоллын үнэ"><button class="btn" id="addAlert" type="button">Дохиолол нэмэх</button></div><div id="alertList"></div></details></div><div class="reportActions"><button type="button" class="btn" id="exportHistory">CSV · Арилжааны тайлан</button><a class="btn" href="journal.html">Тэмдэглэл</a><span class="hint">Сүүлийн 200 хаалтын түүх</span></div><div class="tablewrap" id="tblBox">
       <table id="tbl"><thead></thead><tbody></tbody></table>
     </div>
     <div id="statsBox" style="display:none;padding:20px 18px"></div>
@@ -516,7 +516,7 @@ body[data-mobile-view="trade"] .ledger,body[data-mobile-view="history"] .ledger{
 
   <div class="note">
     Симуляц нь зохиомол үнэ; Binance горим нь spot USDT үнэ дээрх сургалтын CFD загвар. Аль аль нь виртуал; брокерын бодит гүйцэтгэл биш. Хуудас хаалттай болон өөр горимд байх үед захиалга, Trailing Stop, үнийн дохиолол ажиллахгүй; симуляцийн өмнөх лаа дахин үүсэх тул хадгалсан зургууд өмнөх зохиомол лаатай яг таарахгүй байж болно. Түүхийн цонх нь ачаалагдсан лаагаар хязгаарлагдана. Шимтгэл нь тохируулсан нээх+хаах нийт зардал/лот бөгөөд позицийн үнэлгээнд орж, хаахад суутгана. Зардлын загвар ON үед зөвхөн симуляцид хувьсах spread, таагүй slippage, санамсаргүй gap, UTC өдөр солигдох тутам тогтмол swap тооцно. Энэ нь брокерын бодит ханш, rollover цаг, амралтын өдөр эсвэл гурвалсан swap биш.<br>
-    <b>Энд хийсэн зүйл бодит мөнгөнд шилждэггүй.</b> Гэхдээ сахилга баг, stop-loss-ийн зуршил энд л төлөвшинө.
+    <b>Энд хийсэн зүйл бодит мөнгөнд шилждэггүй.</b> Гэхдээ сахилга бат, stop-loss-ийн зуршил энд л төлөвшинө.
   </div>
 </div>
 
@@ -526,20 +526,16 @@ body[data-mobile-view="trade"] .ledger,body[data-mobile-view="history"] .ledger{
   <div class="modal">
     <div class="mk">Арилжаачны дэвтэр · демо терминал</div>
     <h2>Тавтай морил. Энэ бол дадлагын талбар.</h2>
-    <p class="sub">Анх <b>$10,000 виртуал мөнгө</b> өгнө. Демо дансны тохиргоогоор өөрчилж болно. Жинхэнэ мөнгө биш — энд алдах нь үнэгүй, харин сурах нь үнэтэй. Зорилго: бодит мөнгө тавихаасаа өмнө эрсдэлийн мэдрэмж, сахилга баг олж авах.</p>
-    <div class="steps">
-      <div class="stp"><div class="n">1</div><div class="tx"><b>Хэрэгсэл сонго.</b> Дээд талын табаас EUR/USD, алт, BTC, эсвэл Apple-ийг сонгоно. График нь жинхэнэ юм шиг хөдөлдөг симуляц. Дээд талын <b>«Binance үнэ»</b> товчоор PAXG/USDT, BTC/USDT, ETH/USDT, EUR/USDT spot үнэ рүү шилжиж болно — данс нь виртуал хэвээр.</div></div>
-      <div class="stp"><div class="n">2</div><div class="tx"><b>Эрсдэлээ тооцоол.</b> Stop Loss үнэ оруулаад "Лот тооц" дарвал, дансныхаа зөвхөн 1–2%-ийг эрсдэх лотыг өөрөө бодож өгнө. <b>Энэ зуршлыг эндээс эхэл.</b></div></div>
-      <div class="stp"><div class="n">3</div><div class="tx"><b>Арилжаа хий.</b> Ногоон <b>Авах</b> (өснө гэвэл) эсвэл улаан <b>Зарах</b> (буурна гэвэл) товч дар. Stop Loss / Take Profit тавьвал автоматаар хаагдана.</div></div>
-      <div class="stp"><div class="n">4</div><div class="tx"><b>Графикаа унш.</b> 1m–4H timeframe сольж, volume ба лааг хамт хар. Зүүн талын хэрэгслээр дэмжлэг/эсэргүүцэл, трэнд, Фибоначчи түвшнээ тэмдэглэ — TradingView, MetaTrader дээр яг ийм хэрэгсэл байдаг.</div></div>
-      <div class="stp"><div class="n">5</div><div class="tx"><b>Үр дүнгээ хар.</b> "Статистик" табаас хожих хувь, profit factor, хөрөнгийн муруйгаа хянаж, өөрийгөө сайжруул.</div></div>
-    </div>
-    <div class="warn"><b>Санах зүйл:</b> хэт том лот барьж хөшүүрэг хэтрүүлбэл маржин хүрэлцэхгүй болж позиц <b>албадан хаагдана (stop out)</b> — яг л жинхэнэ дансанд. Эхлээд жижгээр, болгоомжтой.</div>
-    <div class="warn"><b>Бодит зах зээл хатуу:</b> үндсэн горимд spread тогтмол. Зардлын загвар ON үед хувьсах spread, slippage, gap, энгийн swap-ыг дуурайлгана. Бодит дансанд spread өргөсөж, захиалга муу үнээр биелж, амралтын дараа үнэ stop-loss-ийг давж үсэрч болно. Демо дээрх ашиг бодит ашгийн баталгаа биш.</div>
+    <p class="sub">$10,000 виртуал дансаар дадлага хийнэ. Мөнгө бодит биш.</p>
+    <div class="steps"><div class="stp"><div class="n">1</div><div class="tx"><b>Хэрэгсэл сонго.</b> Зохиомол үнээр эхэл; Binance горимд бодит үнэ харагдах ч данс виртуал хэвээр.</div></div>
+    <div class="stp"><div class="n">2</div><div class="tx"><b>Эрсдэлийг тооц.</b> Stop Loss тавьж, лотын хэмжээг шалга.</div></div>
+    <div class="stp"><div class="n">3</div><div class="tx"><b>Үр дүнгээ дүгнэ.</b> Авах/Зарах дадлага хийж, хаасан арилжаагаа тэмдэглэлээс хар.</div></div></div>
+    <div class="warn"><b>Анхаар:</b> Демо ашиг бодит ашгийн баталгаа биш. Бодит гүйцэтгэл, spread, gap, slippage болон сэтгэл зүй ялгаатай.</div>
     <button class="start" id="startBtn">Дадлага эхлэх →</button>
   </div>
 </div>
 
+<script src="/journal-engine.js"></script>
 <script>
 /* ---------- Persistence ----------
    Дараалал: window.storage (Claude дотор) → localStorage (вэбэд байршуулсан үед) → санах ой (fallback) */
@@ -683,6 +679,7 @@ function openTrade(dir){
   const stops=readSLTP(orderType==='pending'?trigger:(dir>0?q.bid:q.ask),dir);if(!stops)return;
   const price=orderType==='pending'?trigger:open;
   if(lots*s.contract*price/leverageOf(sel)+tradeFee(lots)+(orderType==='market'?lots*s.contract*Math.abs(open-(dir>0?q.bid:q.ask)):0)>equity()-usedMargin()){toast('Чөлөөт маржин хүрэлцэхгүй.','bad');return;}
+  if(stops.sl===null&&!confirm('Stop Loss (SL) тавиагүй байна. Үргэлжлүүлэх үү?'))return;
   if(orderType==='pending'){state.pending.push({id:state.nextId++,sym:sel,dir,lots,trig:trigger,below:trigger<open,kind,...stops,t:Date.now()});if(typeof practiceEvent==='function')practiceEvent({type:'pending',id:state.pending.at(-1).id});toast(kind+' @ '+fmt(trigger,s.dec),'good');}
   else{state.positions.push({id:state.nextId++,sym:sel,dir,lots,open,...stops,swap:0,swapAt:mode==='sim'?simTime():null,t:Date.now()});if(typeof practiceEvent==='function')practiceEvent({type:'open',dir,hasStops:stops.sl!==null&&stops.tp!==null});toast((dir>0?'Buy':'Sell')+' '+lots+' лот @ '+fmt(open,s.dec),'good');}
   ['trig','sl','tp'].forEach(id=>document.getElementById(id).value='');persist();render();
@@ -722,6 +719,7 @@ function closeTrade(id,silent,lotsToClose,reason='Manual'){
   const q=quote(p.sym),quoted=p.dir>0?q.bid:q.ask,close=reason==='TP'?quoted:executionPrice(p.sym,-p.dir,quoted),fee=tradeFee(lots),swap=(p.swap||0)*lots/p.lots,pnl=(close-p.open)*s.contract*lots*p.dir-fee+swap;
   state.balance+=pnl;state.curve.push(state.balance);if(state.curve.length>400)state.curve.shift();
   state.history.unshift({sym:p.sym,dir:p.dir,lots,open:p.open,close,pnl,fee,swap,reason,t:Date.now()});if(state.history.length>200)state.history.pop();
+  try{if(typeof window!=='undefined')window.AriljaaJournal.appendClosed(localStorage,state.history,mode);}catch(e){const msg=document.getElementById('saveState');if(msg)msg.textContent='Тэмдэглэлд автоматаар нэмэгдсэнгүй. Түүх хадгалагдсан бол тэмдэглэлээс гараар импортлоно уу.';}
   if(remain===0)state.positions.splice(i,1);else{p.lots=remain;p.swap=(p.swap||0)-swap;}
   if(typeof practiceEvent==='function')practiceEvent({type:'close',reason,remain});if(!silent)toast('Хаалаа · '+money(pnl),pnl>=0?'good':'bad');persist();render();return true;
 }
@@ -818,7 +816,7 @@ function render(){
   // chart head + ticket prices
   const s=SYMS[sel], q=quote(sel), L=live[sel], has=L.mid!=null;
   const px=v=>has&&freshQuote(sel)?fmt(v,s.dec):'—';
-  $('chSym').textContent=mode==='real'?REAL[sel].name:s.name;$('orderSymbol').textContent=symbolName(sel)+' · '+(mode==='real'?'Binance spot · виртуал':'Симуляци · виртуал');$('symbolSpec').textContent='1 лот = '+s.contract.toLocaleString('en-US')+' нэгж · Min/step '+s.step+' лот · Үнийн нарийвчлал '+s.dec+' орон · Хөшүүрэг 1:'+leverageOf(sel)+' · Stop Out '+STOPOUT+'% · Нийт шимтгэл/лот '+money(state.feePerLot||0)+' · '+(mode==='sim'&&state.realism?'Swap Buy '+state.swapLong+' / Sell '+state.swapShort+' (симуляцийн өдөр)':'Swap загваргүй')+' · '+(freshQuote(sel)?'Spread '+fmt(q.ask-q.bid,s.dec):'Шинэ үнэ алга');
+  $('chSym').textContent=mode==='real'?REAL[sel].name:s.name+' · Зохиомол үнэ';$('orderSymbol').textContent=symbolName(sel)+' · '+(mode==='real'?'Binance spot · виртуал':'Симуляци · виртуал');$('symbolSpec').textContent='1 лот = '+s.contract.toLocaleString('en-US')+' нэгж · Min/step '+s.step+' лот · Үнийн нарийвчлал '+s.dec+' орон · Хөшүүрэг 1:'+leverageOf(sel)+' · Stop Out '+STOPOUT+'% · Нийт шимтгэл/лот '+money(state.feePerLot||0)+' · '+(mode==='sim'&&state.realism?'Swap Buy '+state.swapLong+' / Sell '+state.swapShort+' (симуляцийн өдөр)':'Swap загваргүй')+' · '+(freshQuote(sel)?'Spread '+fmt(q.ask-q.bid,s.dec):'Шинэ үнэ алга');
   $('chBid').textContent=px(q.bid); $('chAsk').textContent=px(q.ask);
   $('chSpread').textContent=px(q.ask-q.bid);
   let ref=null;
@@ -1230,12 +1228,21 @@ function renderTable(){
   if(showStats){ renderStats(); return; }
 
   const thead=$('tbl').querySelector('thead'), tb=$('tbl').querySelector('tbody');
+  const signature=JSON.stringify([mode,ledgerView,state.leverage,state.positions.map(p=>[p.id,p.sym,p.dir,p.lots,p.open,p.sl,p.tp,p.trailing]),state.pending]);
+  if(ledgerView==='open'&&tb.dataset.signature===signature){
+    for(const p of state.positions){const row=tb.querySelector('[data-position="'+p.id+'"]');if(!row)continue;const q=quote(p.sym),pnl=pnlOf(p),now=p.dir>0?q.bid:q.ask;const current=fmt(now,SYMS[p.sym].dec),value=(pnl>=0?'+':'')+fmt(pnl,2),cls=pnl>=0?'up':'down';if(row.cells[4].textContent!==current)row.cells[4].textContent=current;if(row.cells[7].textContent!==value)row.cells[7].textContent=value;if(row.cells[7].className!==cls)row.cells[7].className=cls; }
+    return;
+  }
+  const histSignature=ledgerView==='hist'?JSON.stringify([mode,state.history]):'';
+  if(ledgerView==='hist'&&tb.dataset.historySignature===histSignature&&tb.dataset.signature==='')return;
+  tb.dataset.signature=ledgerView==='open'?signature:'';
+  tb.dataset.historySignature=histSignature;
   if(ledgerView==='open'){
     thead.innerHTML='<tr><th>Хэрэгсэл</th><th>Төрөл</th><th>Лот</th><th>Орсон/Идэвхжих</th><th>Одоо</th><th>SL / TP</th><th>Маржин</th><th>P&L</th><th></th></tr>';
     const rows=[];
     state.positions.forEach(p=>{
       const s=SYMS[p.sym], q=quote(p.sym), now=p.dir>0?q.bid:q.ask, pnl=pnlOf(p);
-      rows.push(`<tr>
+      rows.push(`<tr data-position="${p.id}">
         <td>${symbolName(p.sym)}</td>
         <td><span class="pill ${p.dir>0?'buy':'sell'}">${p.dir>0?'АВАХ':'ЗАРАХ'}</span></td>
         <td>${fmt(p.lots,2)}</td><td>${fmt(p.open,s.dec)}</td><td>${fmt(now,s.dec)}</td>
@@ -1534,6 +1541,7 @@ document.addEventListener('keydown',e=>{
   if((e.key==='Delete'||e.key==='Backspace')&&selId){
     e.preventDefault(); drawings[sel]=drawings[sel].filter(d=>d.id!==selId); saveDrawings();selId=null; drawChart(); toast('Зураг устгагдлаа.'); return;
   }
+  if(e.repeat)return;
   if(e.key==='b'||e.key==='B'){ openTrade(1); }
   else if(e.key==='s'||e.key==='S'){ openTrade(-1); }
   else if(e.key==='x'||e.key==='X'){

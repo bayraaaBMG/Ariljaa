@@ -1,0 +1,70 @@
+/* Shared learning and terminal UI: retain the notebook's dark, amber identity. */
+html{color-scheme:dark;scroll-padding-top:76px}
+body{font-family:'Segoe UI',Arial,sans-serif}
+.site-nav{box-sizing:border-box;background:#1c1813;color:#ede4d3;border-bottom:1px solid #474035;position:sticky;top:0;z-index:65;line-height:1.25}
+.site-nav-inner{max-width:1200px;margin:auto;min-height:60px;padding:8px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.site-brand,.site-links>a,.site-more>summary,.site-menu a{font:600 .85rem/1.3 'Segoe UI',Arial,sans-serif;text-decoration:none;color:#ede4d3}
+.site-brand{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;font-size:1rem}
+.site-brand img{width:29px;height:29px;border-radius:6px}
+.site-links{display:flex;align-items:center;gap:5px}
+.site-links>a,.site-more>summary{padding:10px 12px;border-radius:7px;display:flex;align-items:center;justify-content:center;min-height:44px;text-align:center;cursor:pointer}
+.site-links>a[aria-current="page"],.site-links>a:hover,.site-more>summary:hover{background:#352e25;color:#f3c969}
+.site-more{position:relative}
+.site-more>summary{list-style:none}
+.site-more>summary::-webkit-details-marker{display:none}
+.site-more>summary::after{content:' ▾';margin-left:5px}
+.site-menu{position:absolute;right:0;top:calc(100% + 4px);width:min(260px,85vw);max-height:min(60vh,460px);overflow:auto;background:#221d17;border:1px solid #746348;border-radius:8px;padding:5px;box-shadow:0 12px 32px #0008}
+.site-menu a{display:block;padding:11px;border-radius:5px}
+.site-menu a:hover,.site-menu a:focus-visible{background:#352e25;color:#f3c969}
+.site-nav a:focus-visible,.site-nav summary:focus-visible,.backup-actions button:focus-visible{outline:2px solid #f3c969;outline-offset:2px}
+body.has-ticker .site-nav{top:36px}
+body.has-ticker{padding-top:36px}
+body.has-ticker .index-hero{padding-top:52px}
+.chapnav{position:static;top:auto}
+.chapnav .home,.chapnav .chapnav-tools{display:none}
+.chapnav-inner{justify-content:space-between}
+.labnav{display:none!important}
+.labwrap h1,.labwrap h2,.labwrap h3,.index-hero h1,.chap-title-big,.card h4,.chap-card h3,.modal h2{font-family:'Segoe UI',Arial,sans-serif;letter-spacing:-.025em}
+.labwrap h1{line-height:1.2}
+.labwrap .labbtn,.learning-actions a{font:600 .9rem/1.4 'Segoe UI',Arial,sans-serif;display:inline-flex;align-items:center;min-height:44px;padding:9px 13px;border:1px solid #746348;border-radius:8px;text-decoration:none;color:#f3c969;background:#221d17;cursor:pointer}
+.labwrap .labbtn:hover,.learning-actions a:hover{background:#352e25}
+.labcard{background:#1c1813}
+.learning-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0}
+.learning-actions a{max-width:100%}
+.learning-options{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.learning-options .labbtn{text-align:left;white-space:normal;flex:1 1 220px}
+.learning-options .correct{color:#b8f2c5;border-color:#5fb878;background:#173523}
+.learning-options .incorrect{color:#ffd0cc;border-color:#d9594f;background:#43201d}
+.next-lesson{margin-top:14px;padding:12px;border-left:3px solid #e0a526;background:#221d17}
+.next-lesson a{display:inline-block;margin-top:5px}
+.backup-notice{color:#ede4d3;border:1px solid #746348;border-radius:9px;background:#221d17;padding:14px;margin:16px 0;font-size:.9rem;line-height:1.5}
+.backup-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:8px;align-items:center}
+.backup-actions button,.backup-actions a,.file-label{font:600 .85rem/1.4 'Segoe UI',Arial,sans-serif;color:#f3c969;background:#1c1813;border:1px solid #746348;border-radius:7px;min-height:42px;padding:10px 12px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.backup-actions button:hover,.backup-actions a:hover,.file-label:hover{background:#352e25}
+.file-picker{position:relative;display:inline-flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:100%}
+.file-picker input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+.file-picker:focus-within .file-label{outline:2px solid #f3c969;outline-offset:2px}
+.file-name{font-size:.84rem;max-width:100%;overflow-wrap:anywhere}
+#pwaStatus[hidden]{display:none!important}
+.index-hero .install-card{margin-top:12px;padding:8px 0;border:0;background:transparent;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.index-hero .install-card button#installApp{background:transparent;color:#f3c969;border-color:#746348;font-size:.85rem;padding:8px 12px}
+.index-hero .install-card p{font-size:.78rem;flex-basis:100%;margin:0}
+.index-hero .install-card a{color:#b8ad99;font-size:.8rem}
+.index-hero .install-card b{display:none}
+.index-hero .install-card #deviceGuide:not([hidden]){max-width:75ch}
+.modal{scrollbar-color:#746348 #1c1813}
+@media(max-width:760px){
+ body:not(.terminal-page){padding-bottom:calc(65px + env(safe-area-inset-bottom,0px))}
+ body:not(.terminal-page) .site-nav{position:static}
+ body:not(.terminal-page) .site-nav-inner{padding:8px 14px;min-height:50px}
+ body:not(.terminal-page) .site-links{position:fixed;bottom:0;left:0;right:0;z-index:80;background:#1c1813;border-top:1px solid #474035;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px))}
+ body:not(.terminal-page) .site-links>a,body:not(.terminal-page) .site-more>summary{font-size:.72rem;padding:7px 3px;min-height:48px}
+ body:not(.terminal-page) .site-menu{top:auto;bottom:calc(100% + 6px)}
+ body:not(.terminal-page) .totop{bottom:82px;right:14px}
+ .terminal-page .site-nav{position:static}
+ .terminal-page .site-nav-inner{flex-direction:column;align-items:stretch;gap:4px;padding:6px 10px}
+ .terminal-page .site-links{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+ .terminal-page .site-links>a,.terminal-page .site-more>summary{font-size:.7rem;padding:6px 2px}
+ .learning-actions a{flex:1 1 auto;justify-content:center}
+ .chapnav .cur{display:inline-block;font-size:.72rem}
+}

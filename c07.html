@@ -15,8 +15,8 @@
 <meta property="og:url" content="https://ariljaa.vercel.app/c07.html">
 <meta name="twitter:card" content="summary">
 <link rel="stylesheet" href="style.css">
-<style>.calc select{width:100%;box-sizing:border-box;padding:10px;background:#1c1813;color:#ede4d3;border:1px solid #65594a;border-radius:6px}</style></head>
-<body>
+<style>.calc select{width:100%;box-sizing:border-box;padding:10px;background:#1c1813;color:#ede4d3;border:1px solid #65594a;border-radius:6px}</style><link rel="stylesheet" href="/site.css"><script src="/site.js" defer></script><script src="/backup.js" defer></script></head>
+<body class="has-ticker"><nav class="site-nav" aria-label="Үндсэн цэс"><div class="site-nav-inner"><a class="site-brand" href="/"><img alt="" src="/icons/icon-192.png">Арилжаачны Дэвтэр</a><div class="site-links"><a href="/learning.html" aria-current="page">Сурах</a><a href="/demo-terminal.html">Дадлага</a><a href="/exam.html">Шалгалт</a><a href="/dashboard.html">Миний ахиц</a><details class="site-more"><summary>Бусад</summary><div class="site-menu"><a href="/index.html">Нүүр</a><a href="/learning.html">12 бүлэг</a><a href="/practical.html">Практик шалгалт</a><a href="/replay.html">Түүхээр дадлагажих</a><a href="/backtest.html">Стратеги шалгах</a><a href="/journal.html">Тэмдэглэл</a><a href="/market.html">Мэдээ, календарь</a><a href="/charts.html">Зах зээлийн график</a><a href="/mt-guide.html">MT4/MT5 заавар</a><a href="/backup.html">Нөөц, сэргээх</a><a href="/install.html">Апп суулгах</a><a href="/faq.html">Түгээмэл асуулт</a><a href="https://github.com/bayraaaBMG/Ariljaa/issues/new" target="_blank" rel="noopener noreferrer">Санал хүсэлт (GitHub)</a></div></details></div></div></nav>
 <div class="progress-bar" id="progressBar"></div>
 <button type="button" class="totop" id="toTop" aria-label="Дээш гүйлгэх">↑</button>
 <div class="ticker" role="note"><b>⚠ Мэдэгдэхүүн</b><span class="t-full">CFD нь өндөр эрсдэлтэй · ESMA (2018): ЕХ-ны жижиглэнгийн CFD дансны 74–89% алдагдалтай · Хурдан баяжих арга биш</span><span class="t-short">CFD дансны 74–89% алдагдалтай (ESMA, 2018)</span></div>
@@ -55,13 +55,13 @@
 
 <div class="content">
   <div class="wrap">
-    <p class="body">Хэрэв чи зөвхөн нэг бүлэг уншина гэвэл <b>энэ нь байх ёстой.</b> Амжилттай арилжаачдыг бусдаас ялгадаг зүйл бол "хаашаа явахыг таах" чадвар биш — <em>буруу таахдаа хэр алддаг</em> вэ гэдэг нь. Зөв таах нь чанд биш, алдагдлаа удирдах нь чанд.</p>
+    <p class="body">Хэрэв чи зөвхөн нэг бүлэг уншина гэвэл <b>энэ нь байх ёстой.</b> Амжилттай арилжаачдыг бусдаас ялгадаг зүйл бол "хаашаа явахыг таах" чадвар биш — <em>буруу таахдаа хэр алддаг</em> вэ гэдэг нь. Зөв таах нь гол биш, алдагдлаа удирдах нь гол.</p>
 
     <div class="callout">
       <p>Чи 50% л зөв таадаг ч урт хугацаанд ашигтай байж чадна — хэрэв ашиг бүр чинь алдагдлаасаа том бол. Эсрэгээр, 70% зөв таадаг ч эрсдэлээ удирдахгүй бол данс хагална. <b>Зөв байх ≠ ашигтай байх.</b></p>
     </div>
 
-    <p class="body"><b>Алтан дүрэм 1 — Нэг арилжаанд дансныхаа 1–2%-иас илүүг бүү эрсдэл.</b> $1,000 данстай бол нэг арилжаанд $10–20-оос илүү эрсдэхгүй. Энэ нь сургалтын эрсдэлийн жишиг бөгөөд дансыг хамгаална гэсэн баталгаа биш. Gap, slippage, шимтгэл, зэрэг нээлттэй позицийн эрсдэлээс бодит алдагдал өсөж болно.</p>
+    <p class="body"><b>Алтан дүрэм 1 — Нэг арилжаанд дансныхаа 1–2%-иас илүүг бүү эрсдэлд оруул.</b> $1,000 данстай бол нэг арилжаанд $10–20-оос илүү эрсдэхгүй. Энэ нь сургалтын эрсдэлийн жишиг бөгөөд дансыг хамгаална гэсэн баталгаа биш. Gap, slippage, шимтгэл, зэрэг нээлттэй позицийн эрсдэлээс бодит алдагдал өсөж болно.</p>
 
     <div class="formula">
       Позицийн хэмжээ (нэгжээр) = (Equity × Эрсдэл%) ÷ |Орох үнэ − Stop-loss үнэ|<br>
@@ -126,7 +126,7 @@
 </div>
 
 <div class="wrap">
-  <div class="chap-footer">
+  <aside class="next-lesson"><strong>Дараагийн алхам</strong><p>Демо дээр Stop Loss-той захиалга нээж, эрсдэлийг тооц.</p><a href="/demo-terminal.html#practicePanel">Дадлага руу шилжих</a></aside><div class="chap-footer">
     <a href="c06.html" class="cf-btn">
       <span class="label">← Өмнөх бүлэг</span>
       <span class="title">Фундаменталь анализ</span>
